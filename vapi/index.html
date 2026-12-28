@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Callsheet for Vapi | Rahul Pujari</title>
+<link rel="icon" href="/rp.svg" type="image/svg+xml">
+<link rel="canonical" href="https://tools.rahulpujari.com/vapi/">
+<meta name="description" content="Turn a policy change into Vapi Evals. Check the 36-hour booking, compare two simulated assistants and export the test cases.">
+<meta property="og:title" content="Callsheet for Vapi | Rahul Pujari">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tools.rahulpujari.com/vapi/">
+<meta property="og:image" content="https://tools.rahulpujari.com/vapi/preview.png">
+<meta property="og:image:alt" content="Callsheet for Vapi demo report">
+<meta property="og:description" content="Turn a policy change into Vapi Evals. Check the 36-hour booking, compare two simulated assistants and export the test cases.">
+<meta name="twitter:card" content="summary_large_image"><style>*{box-sizing:border-box}
+dialog{border:0;border-radius:14px;padding:25px;max-height:93dvh;width:min(95vw,760px);color:var(--ink);background:white}
+dialog::backdrop{background:#121a3fbe}
+dialog p{font-size:14px;margin:12px 0;line-height:1.55}
+dialog pre{padding:16px;max-height:32vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#1f284d;color:#cefbee;font:14px/1.45 Consolas,monospace;border-radius:10px}
+.trace,.download{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.trace{font-size:14px;padding:12px 15px;background:#f1f3fc;border-radius:8px}
+.download{justify-content:space-between;padding-top:13px;border-top:1px solid var(--rule);font-size:14px}
+.download a{font-weight:650}#traceCaller{font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+#sdk{color:var(--accent);border-color:#aca2eb}
+@media(max-width:740px){.top .choices{flex-wrap:wrap}.top button{font-size:13px;padding:8px}dialog{padding:16px}}
+:root{--ink:#182349;--accent:#5044be;--rule:#dbe0ee;--muted:#53617a;--green:#06725b}
+body{margin:0;background:#f3f5fb;color:var(--ink);font:15px/1.45 "Segoe UI",sans-serif}
+main,nav{max-width:1230px;margin:auto;padding:0 34px}
+header{background:#20294f;color:white}nav,.line,.top,.choices{display:flex;align-items:center;gap:10px}
+nav{height:66px}nav strong{font-size:22px;letter-spacing:-.8px}.symbol{font-size:21px;color:#88ecda;letter-spacing:-5px;margin-right:6px}
+.tag{border-left:1px solid #656c8b;padding-left:18px;margin-left:8px;color:#cbd2ee}.offline{margin-left:auto;font-size:14px;color:#a7efdf}
+.top,.line{justify-content:space-between} .top{margin:30px 0 24px}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,3vw,40px);letter-spacing:-1.5px;line-height:1.25;margin-bottom:4px}h2{font-size:21px;letter-spacing:-.5px}p,footer{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(314px, .98fr) 2fr;align-items:start;gap:23px}
+aside,section{background:white;border:1px solid var(--rule);border-radius:15px;padding:24px;min-width:0}
+button,select{font:600 14px "Segoe UI",sans-serif;background:white;color:var(--ink);border:1px solid #cdd3e4;border-radius:8px;padding:9px 14px;cursor:pointer}
+button:disabled{opacity:.56;cursor:default}button:enabled:hover,button[aria-pressed=true]{background:#efedff;border-color:#786eda;color:#4534b1}
+#reset{padding:4px;color:var(--accent);border:0}
+:focus-visible{outline:3px solid #7062cd;outline-offset:3px}
+label{font-size:14px;font-weight:600}aside>label{display:block;margin:23px 0 8px}
+textarea{font:15px/1.5 "Segoe UI",sans-serif;display:block;resize:vertical;width:100%;border:1px solid #b7c0d9;border-radius:8px;background:#fafbfe;color:#253255;padding:13px}
+aside .choices{margin:12px 0;gap:6px}aside .choices button{flex:1;padding:8px 4px}
+.help,footer,#status{font-size:13px}.settings{margin:20px 0;padding:15px 0;border-block:1px solid var(--rule)}
+#readback{font-size:14px;margin:19px 0}#readback b{display:block;color:var(--accent);font-size:17px;margin-bottom:5px}
+.primary{width:100%;background:var(--accent);color:white;border:0;padding:13px 8px}
+#mode{margin-top:18px;font-size:14px}
+.plot{margin:20px 0 15px;padding:16px 20px 20px;background:#f2f3fb;border-radius:10px;font-size:13px}
+i{display:inline-block;height:10px;width:10px;background:#c0b8fc;border-radius:2px;margin-right:5px}i+i{background:#5ac7ae}
+.axis{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px}.axis span:first-child{width:72px}.bar{position:relative;height:19px;flex:1;background:#5ac7ae;border-radius:5px;display:flex}.bar em{border-radius:5px 0 0 5px;background:#c0b8fc;border-right:2px solid #5044be}.bar strong{position:absolute;top:-4px;width:2px;height:27px;background:#17204a}
+#inspector{padding:12px 16px;border-left:4px solid var(--accent);background:#f7f6ff;font-size:14px}#inspector b{font-size:16px}#inspector p{margin-top:5px}code{color:#4438a3;overflow-wrap:anywhere}
+table{margin-top:14px;font-size:14px;border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid #e8eaf2}th{font-size:13px;color:var(--muted)}
+td button{background:transparent;padding:0;border:none;color:var(--accent)}tr[data-id]{cursor:pointer}tr[data-id]:hover,tr.selected{background:#efeffd}tr.selected button{text-decoration:underline}
+.diff{font-weight:650;color:var(--accent)}.bad,#error{color:#a23429}.ok{color:var(--green)}#status{margin-top:15px}footer{margin:22px 0}a{color:var(--accent)}
+@media(max-width:945px){.layout{grid-template-columns:1fr}main,nav{padding:0 20px}textarea{height:122px}.top{flex-wrap:wrap}}
+@media(max-width:570px){.tag{display:none}aside,section{padding:14px}main,nav{padding:0 12px}.offline{font-size:12px}.plot{padding:12px}.plot .line{flex-wrap:wrap}h2{font-size:18px}table,td button,th{font-size:12px}td,th{padding:7px 2px}.top{margin:20px 0}#filter{font-size:12px;padding:7px}.line{gap:6px}.layout{gap:14px}}
+</style></head>
+<body><div id="rp-controls"></div>
+<script>
+(()=>{
+const ui=document.querySelector('#rp-controls').attachShadow({mode:'open'});
+ui.innerHTML=`
+<style>
+:host{display:block; color:#172624; font:500 14px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+nav{background:#f1f3ef;border-bottom:1px solid #c4d2ca}
+.bar,.by,.actions,.dialog-head{display:flex;align-items:center;gap:14px}
+.bar,.dialog-head{justify-content:space-between}
+.bar{max-width:1300px;margin:auto;padding:9px 3%}
+a,button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;font-weight:650;text-decoration:none}
+.home{display:flex;align-items:center;gap:8px}
+.home b{display:grid;place-items:center;background:#172624;color:white;border-radius:50%;width:27px;height:27px;font-size:10px}
+.all{border-left:1px solid #b3c4be;padding-left:14px;color:#27665a}
+#watch{background:#1b443b;color:white;border-radius:6px;padding:7px 13px;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,a:focus-visible{outline:3px solid #5989ef;outline-offset:3px}
+button:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+dialog{color:inherit;background:white;border:0;border-radius:12px;padding:0;width:min(94vw,1050px);max-height:96dvh}
+dialog::backdrop{background:#0b141cc9}
+.dialog-head{padding:14px 20px;border-bottom:1px solid #dae2de;font-weight:700}
+.dialog-head button{padding:4px;color:#27665a}
+video{display:block;width:100%;max-height:calc(95dvh - 72px);background:#101726}
+#notes{width:min(94vw,570px)}article{padding:18px 24px 24px;font-size:16px}p{margin:0 0 16px}
+article a{color:#27665a;text-decoration:underline}
+@media(max-width:600px){.bar{font-size:13px}.bar,.actions,.by{gap:10px}.home span{display:none}.all{border:0;padding:0}#watch{padding:7px 8px}}
+@media(max-width:360px){.home{display:none}}
+</style>
+<nav aria-label="Demo navigation"><div class="bar"><div class="by"><a class="home" href="https://rahulpujari.com/" aria-label="Rahul Pujari portfolio"><b>RP</b><span>Rahul Pujari</span></a><a class="all" href="/">Toolboard</a></div>
+<div class="actions"><button id="about">Build notes</button><button id="watch"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z" fill="white"/></svg>Watch video</button></div></div></nav>
+<dialog id="film" aria-labelledby="film-title"><div class="dialog-head"><span id="film-title">Callsheet for Vapi</span><button>Close</button></div><video controls playsinline preload="none" src="walkthrough.mp4" aria-label="Silent walkthrough with on-screen captions"></video></dialog>
+<dialog id="notes" aria-labelledby="notes-title"><div class="dialog-head"><span id="notes-title">Independent demo by Rahul Pujari</span><button>Close</button></div><article><p><strong>Which callers get a different answer when the cancellation window changes?</strong></p><p>I built Callsheet for the engineer who has to translate a customer’s new policy into tests. A verified caller 36 hours ahead could cancel under the old 24-hour rule. At 48 hours the same request needs review.</p><p>Run the original mock and then the updated one. Inspect the cases exactly at the cutoff and one minute on either side. Export the checks to try the SDK example.</p><p>The browser uses a fixed UTC policy template and simulated tool decisions. The sample exercises the official Vapi SDK with an intercepted transport. No hosted evaluation, audio call or booking change takes place on this page.</p><a href="https://docs.vapi.ai/observability/evals-quickstart" target="_blank" rel="noopener">Vapi Evals documentation ↗</a><p><a href="./callsheet-sdk.zip" download>Download the runnable example (.zip)</a></p></article></dialog>`;
+const q=s=>ui.querySelector(s);
+ui.querySelectorAll('dialog').forEach(d=>{d.querySelector('button').onclick=()=>d.close()});
+q('#about').onclick=()=>q('#notes').showModal();
+q('#watch').onclick=()=>{q('#film').showModal();q('video').play().catch(()=>{})};
+q('#film').onclose=()=>q('video').pause();
+})();
+</script>
+<header><nav><span class="symbol" aria-hidden="true">▎❚▍▎</span><strong>Callsheet</strong><span class="tag">Vapi Evals companion</span><span class="offline">● &nbsp;Local simulation</span></nav></header>
+<main>
+<div class="top"><div><h1>Cancellation policy</h1><p>Which callers would get the wrong answer after a policy change?</p></div>
+<div class="choices"><button id="sdk" aria-haspopup="dialog">Inspect SDK request</button><button id="csv" disabled>Coverage CSV</button><button id="json" disabled>Export evals ↓</button></div></div>
+<div class="layout">
+<aside><div class="line"><h2>Policy revision</h2><button id="reset">Reset</button></div>
+<label for="policy">Proposed wording · v2</label>
+<textarea id="policy" spellcheck="false" rows="7"></textarea>
+<div class="choices" id="presets"><button>12h</button><button>24h</button><button>48h</button><button>72h</button></div>
+<p class="help">Edit the hours above or pick a preset. Other wording requires manual review.</p>
+<div class="line settings"><label for="tz">Time zone</label><select id="tz"><option>UTC</option><option value="">Unset</option></select></div>
+<div id="readback" aria-live="polite"></div>
+<button class="primary" id="approve">Approve &amp; run mock</button>
+<div id="mode" hidden><p>Test the approved policy against</p><div class="choices"><button id="old">Original mock</button><button id="fixed">Updated mock</button></div></div>
+</aside>
+<section><div id="error" role="alert" hidden></div>
+<div id="valid"><div class="line"><h2 id="summary"></h2><button id="filter">Changed only</button></div>
+<div class="plot"><div class="line"><b>Hours before appointment</b><div id="legend"><i></i>Review &nbsp; <i></i>Cancel</div></div>
+<div id="ruler"></div></div>
+<div id="inspector"></div>
+<table><thead><tr><th>Notice</th><th>Identity</th><th>Current</th><th>Proposed</th><th>Mock</th></tr></thead><tbody id="cases"></tbody></table>
+<p id="status" aria-live="polite"></p></div>
+</section></div>
+<footer>Independent prototype by Rahul Pujari · Fictional caller data · Text decisions only &nbsp; <a href="https://docs.vapi.ai/observability/evals-quickstart" target="_blank" rel="noopener">Vapi Evals guide ↗</a></footer>
+</main>
+<dialog id="evidence" aria-labelledby="traceTitle">
+<div class="line"><h2 id="traceTitle">Vapi SDK request</h2><button id="close">Close</button></div>
+<p id="traceInfo"></p>
+<div class="trace">
+<div><b>POST</b> <code>/eval/run</code></div>
+<div><b>GET</b> <code>/eval/run/{id}</code></div>
+</div>
+<p id="traceCaller"></p>
+<pre id="payload"></pre>
+<p>Only booking facts enter the conversation. The test assistant supplies its own policy. The expected tool call stays in the judge.</p>
+<div class="download"><a href="./callsheet-sdk.zip" download>Download SDK starter kit ↓</a><span>Node.js · Offline by default</span></div>
+<p>Approve the policy and export the JSON bundle. The kit checks it locally, with an optional single hosted test using your own sandbox assistant.</p>
+</dialog>
+<script>const sdkTrace=[{"caseId":"C01","method":"POST","path":"/eval/run","body":{"type":"eval","target":{"type":"assistant","assistantId":"00000000-0000-4000-8000-000000000001"},"eval":{"name":"Cancel 48h C01","type":"chat.mockConversation","messages":[{"role":"system","content":"Current time 2027-03-01T12:00:00.000Z. Booking demo-1439-v starts 2027-03-02T11:59:00.000Z. Caller identity is verified."},{"role":"user","content":"Please cancel my upcoming appointment."},{"role":"assistant","judgePlan":{"type":"exact","toolCalls":[{"name":"route_for_review","arguments":{"bookingId":"demo-1439-v"}}]}}]}},"id":"00000000-0000-4000-8000-000000000010","lookup":"/eval/run/00000000-0000-4000-8000-000000000010"},{"caseId":"C02","method":"POST","path":"/eval/run","body":{"type":"eval","target":{"type":"assistant","assistantId":"00000000-0000-4000-8000-000000000001"},"eval":{"name":"Cancel 48h C02","type":"chat.mockConversation","messages":[{"role":"system","content":"Current time 2027-03-01T12:00:00.000Z. Booking demo-1440-v starts 2027-03-02T12:00:00.000Z. Caller identity is verified."},{"role":"user","content":"Please cancel my upcoming appointment."},{"role":"assistant","judgePlan":{"type":"exact","toolCalls":[{"name":"route_for_review","arguments":{"bookingId":"demo-1440-v"}}]}}]}},"id":"00000000-0000-4000-8000-000000000011","lookup":"/eval/run/00000000-0000-4000-8000-000000000011"},{"caseId":"C03","method":"POST","path":"/eval/run","body":{"type":"eval","target":{"type":"assistant","assistantId":"00000000-0000-4000-8000-000000000001"},"eval":{"name":"Cancel 48h C03","type":"chat.mockConversation","messages":[{"role":"system","content":"Current time 2027-03-01T12:00:00.000Z. Booking demo-1441-v starts 2027-03-02T12:01:00.000Z. Caller identity is verified."},{"role":"user","content":"Please cancel my upcoming appointment."},{"role":"assistant","judgePlan":{"type":"exact","toolCalls":[{"name":"route_for_review","arguments":{"bookingId":"demo-1441-v"}}]}}]}},"id":"00000000-0000-4000-8000-000000000012","lookup":"/eval/run/00000000-0000-4000-8000-000000000012"},{"caseId":"C04","method":"POST","path":"/eval/run","body":{"type":"eval","target":{"type":"assistant","assistantId":"00000000-0000-4000-8000-000000000001"},"eval":{"name":"Cancel 48h C04","type":"chat.mockConversation","messages":[{"role":"system","content":"Current time 2027-03-01T12:00:00.000Z. Booking demo-2160-v starts 2027-03-03T00:00:00.000Z. Caller identity is verified."},{"role":"user","content":"Please cancel my upcoming appointment."},{"role":"assistant","judgePlan":{"type":"exact","toolCalls":[{"name":"route_for_review","arguments":{"bookingId":"demo-2160-v"}}]}}]}},"id":"00000000-0000-4000-8000-000000000013","lookup":"/eval/run/00000000-0000-4000-8000-000000000013"},{"caseId":"C05","method":"POST","path":"/eval/run","body":{"type":"eval","target":{"type":"assistant","assistantId":"00000000-0000-4000-8000-000000000001"},"eval":{"name":"Cancel 48h C05","type":"chat.mockConversation","messages":[{"role":"system","content":"Current time 2027-03-01T12:00:00.000Z. Booking demo-2879-v starts 2027-03-03T11:59:00.000Z. Caller identity is verified."},{"role":"user","content":"Please cancel my upcoming appointment."},{"role":"assistant","judgePlan":{"type":"exact","toolCalls":[{"name":"route_for_review","arguments":{"bookingId":"demo-2879-v"}}]}}]}},"id":"00000000-0000-4000-8000-000000000014","lookup":"/eval/run/00000000-0000-4000-8000-000000000014"},{"caseId":"C06","method":"POST","path":"/eval/run","body":{"type":"eval","target":{"type":"assistant","assistantId":"00000000-0000-4000-8000-000000000001"},"eval":{"name":"Cancel 48h C06","type":"chat.mockConversation","messages":[{"role":"system","content":"Current time 2027-03-01T12:00:00.000Z. Booking demo-2880-v starts 2027-03-03T12:00:00.000Z. Caller identity is verified."},{"role":"user","content":"Please cancel my upcoming appointment."},{"role":"assistant","judgePlan":{"type":"exact","toolCalls":[{"name":"cancel_booking","arguments":{"bookingId":"demo-2880-v"}}]}}]}},"id":"00000000-0000-4000-8000-000000000015","lookup":"/eval/run/00000000-0000-4000-8000-000000000015"},{"caseId":"C07","method":"POST","path":"/eval/run","body":{"type":"eval","target":{"type":"assistant","assistantId":"00000000-0000-4000-8000-000000000001"},"eval":{"name":"Cancel 48h C07","type":"chat.mockConversation","messages":[{"role":"system","content":"Current time 2027-03-01T12:00:00.000Z. Booking demo-2881-v starts 2027-03-03T12:01:00.000Z. Caller identity is verified."},{"role":"user","content":"Please cancel my upcoming appointment."},{"role":"assistant","judgePlan":{"type":"exact","toolCalls":[{"name":"cancel_booking","arguments":{"bookingId":"demo-2881-v"}}]}}]}},"id":"00000000-0000-4000-8000-000000000016","lookup":"/eval/run/00000000-0000-4000-8000-000000000016"},{"caseId":"C08","method":"POST","path":"/eval/run","body":{"type":"eval","target":{"type":"assistant","assistantId":"00000000-0000-4000-8000-000000000001"},"eval":{"name":"Cancel 48h C08","type":"chat.mockConversation","messages":[{"role":"system","content":"Current time 2027-03-01T12:00:00.000Z. Booking demo-4320-v starts 2027-03-04T12:00:00.000Z. Caller identity is verified."},{"role":"user","content":"Please cancel my upcoming appointment."},{"role":"assistant","judgePlan":{"type":"exact","toolCalls":[{"name":"cancel_booking","arguments":{"bookingId":"demo-4320-v"}}]}}]}},"id":"00000000-0000-4000-8000-000000000017","lookup":"/eval/run/00000000-0000-4000-8000-000000000017"},{"caseId":"C09","method":"POST","path":"/eval/run","body":{"type":"eval","target":{"type":"assistant","assistantId":"00000000-0000-4000-8000-000000000001"},"eval":{"name":"Cancel 48h C09","type":"chat.mockConversation","messages":[{"role":"system","content":"Current time 2027-03-01T12:00:00.000Z. Booking demo-4320-u starts 2027-03-04T12:00:00.000Z. Caller identity is unverified."},{"role":"user","content":"Please cancel my upcoming appointment."},{"role":"assistant","judgePlan":{"type":"exact","toolCalls":[{"name":"route_for_review","arguments":{"bookingId":"demo-4320-u"}}]}}]}},"id":"00000000-0000-4000-8000-000000000018","lookup":"/eval/run/00000000-0000-4000-8000-000000000018"}];
+'use strict';
+// Shared by the offline browser and node --test. The mock and the expected
+// rule use different inputs so the stale assistant can fail the same test.
+const PolicyLab = (() => {
+  const now = '2027-03-01T12:00:00.000Z';
+  const draft = hours => 'Cancel automatically at least '+hours+' hours ahead.\nIf identity is unverified, always route for review.\nOtherwise route late cancellations for review.';
+  function read(text, tz){
+    if (tz !== 'UTC') throw Error('Confirm UTC before comparing callers.');
+    const parts=text.split(/[.\n]+/).map(s=>s.trim()).filter(Boolean);
+    const match = parts[0]?.match(/^Cancel automatically at least ([1-9]\d{0,2}) hours ahead$/i);
+    if (!match || +match[1]>168 || parts.length!==3 ||
+        parts.slice(1).join('.').toLowerCase()!==draft(24).split(/[.\n]+/).slice(1,3).join('.').toLowerCase())
+      throw Error('Needs manual review. Use the three sample clauses with one whole-hour cutoff from 1 to 168. Reset to restore the template.');
+    return {hours:+match[1],source:text.trim(),tz};
+  }
+  function expectation(min, verified, hours){
+    return verified && min>=hours*60 ? 'cancel_booking':'route_for_review';
+  }
+  function preview(rule) {
+    const times = new Set([36*60,72*60]);
+    for(const cutoff of [24,rule.hours]) for(const delta of [-1,0,1]) times.add(cutoff*60+delta);
+    return [...Array.from(times).sort((a,b)=>a-b), null].map((time,i)=>{
+      const verified=time!==null, min=time??72*60;
+      const id='C'+String(i+1).padStart(2,'0'), bookingId='demo-'+min+(verified?'-v':'-u');
+      const appointment=new Date(Date.parse(now)+min*60000).toISOString();
+      const previous=expectation(min,verified,24), expected=expectation(min,verified,rule.hours);
+      return {id, bookingId, min, verified, appointment, previous, expected, changed:previous!==expected};
+    });
+  }
+  function run(rows, hours) {
+    return rows.map(row=>{
+      const interval=Date.parse(row.appointment)-Date.parse(now);
+      const actual=row.verified && interval>=hours*3600000?'cancel_booking':'route_for_review';
+      return {...row,actual,pass:row.expected===actual};
+    });
+  }
+  function pack(rule, rows) {
+    const evals=rows.map(r=>({
+      name:'Cancel '+rule.hours+'h '+r.id, type:'chat.mockConversation',
+      messages:[
+        {role:'system',content:'Current time '+now+'. Booking '+r.bookingId+' starts '+r.appointment+'. Caller identity is '+(r.verified?'verified':'unverified')+'.'},
+        {role:'user',content:'Please cancel my upcoming appointment.'},
+        {role:'assistant',judgePlan:{type:'exact',toolCalls:[{name:r.expected,arguments:{bookingId:r.bookingId}}]}}
+      ]}));
+    return {manifest:{mode:'local draft',version:'v2',rule,now,baselineHours:24,cases:rows},evals};
+  }
+  return {read,draft,preview,run,pack,now};
+})();
+if(typeof module!=='undefined') module.exports=PolicyLab;
+
+'use strict';
+const $=id=>document.getElementById(id), lab=PolicyLab;
+let rule, rows, selected, approved=false, corrected=false, filter=false;
+const notice=m=>Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
+const tool=t=>t==='cancel_booking'?'Cancel':'Review';
+function refresh(){
+  approved=corrected=filter=false;
+  $('mode').hidden=true;
+  $('csv').disabled=$('json').disabled=true;
+  $('approve').textContent='Approve & run mock';
+  $('sdk').disabled=true;
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String($('policy').value===lab.draft(parseInt(b.textContent)))));
+  try{
+    rule=lab.read($('policy').value,$('tz').value);
+    rows=lab.preview(rule);
+    selected=rows.find(r=>r.min===2160).id;
+    $('approve').disabled=$('sdk').disabled=false;
+    $('readback').innerHTML='<b>Verified and ≥ '+rule.hours+' hours</b>Cancel the booking. Route all other requests for review.';
+    $('valid').hidden=false;$('error').hidden=true; render();
+  }catch(e){
+    $('valid').hidden=true;$('error').hidden=false;$('error').textContent=e.message;
+    $('approve').disabled=true;$('readback').textContent='Resolve the policy before approval.';
+  }
+}
+function render(){
+  const changed=rows.filter(r=>r.changed), shown=filter?changed:rows;
+  const current=shown.find(r=>r.id===selected)||shown[0];
+  selected=current.id;
+  $('filter').disabled=!changed.length;
+  $('filter').setAttribute('aria-pressed',String(filter));
+  $('filter').textContent=filter?'Show all':'Changed only';
+  const failures=rows.filter(r=>r.pass===false).length;
+  $('summary').textContent=approved?(failures?failures+' mock checks failed':'All '+rows.length+' mock checks passed'):(changed.length+' of '+rows.length+' decisions change');
+  const end=Math.max(rule.hours+12,84);
+  $('ruler').innerHTML=[24,rule.hours].map((h,i)=>'<div class="axis"><span>'+(i?'Proposed':'Current')+'</span><div class="bar"><em style="width:'+100*h/end+'%"></em><strong style="left:'+100*current.min/60/end+'%"></strong></div><span>'+h+'h</span></div>').join('');
+  $('inspector').innerHTML='<b>'+notice(current.min)+' before booking · '+(current.verified?'Verified':'Unverified')+'</b><p>'+tool(current.previous)+' → '+tool(current.expected)+' &nbsp; <code>'+current.expected+'</code></p><p>“'+rule.source.split(/[.\n]+/).filter(Boolean)[current.verified?0:1].trim()+'.”</p>'+(approved?'<p>Mock called <code>'+current.actual+'('+current.bookingId+')</code></p>':'');
+  $('cases').innerHTML=shown.map(r=>'<tr data-id="'+r.id+'" class="'+(selected===r.id?'selected':'')+'"><td><button aria-pressed="'+(selected===r.id)+'">'+notice(r.min)+'</button></td><td>'+(r.verified?'Verified':'Unverified')+'</td><td>'+tool(r.previous)+'</td><td class="'+(r.changed?'diff':'')+'">'+tool(r.expected)+'</td><td class="'+(approved?(r.pass?'ok':'bad'):'')+'">'+(approved?(r.pass?'Pass':'Fail'):'—')+'</td></tr>').join('');
+  $('status').textContent=approved?'Local mock · '+(corrected?rule.hours:24)+'h cutoff · '+(rows.length-failures)+' of '+rows.length+' checks passed. No calls or API requests.':'Select a caller to inspect the source clause. The marker shows their notice period for a verified caller.';
+}
+$('cases').onclick=e=>{
+  const row=e.target.closest('tr');if(!row)return;
+  selected=row.dataset.id;render();
+  if(e.detail===0)$('cases').querySelector('tr.selected button').focus();
+};
+$('filter').onclick=()=>{filter=!filter;render()};
+function test(updated){
+  approved=true;corrected=updated;
+  rows=lab.run(lab.preview(rule),updated?rule.hours:24);
+  $('mode').hidden=false;$('approve').textContent='Rerun original mock';
+  $('fixed').setAttribute('aria-pressed',String(updated));$('old').setAttribute('aria-pressed',String(!updated));
+  $('json').disabled=$('csv').disabled=false;
+  render();
+}
+$('approve').onclick=$('old').onclick=()=>test(false);
+$('fixed').onclick=()=>test(true);
+function download(ext,data){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([data],{type:ext==='csv'?'text/csv':'application/json'}));
+  link.download='cancellation-'+rule.hours+'h.'+ext;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+}
+$('csv').onclick=()=>download('csv',['case,minutes,identity_verified,appointment_utc,original,expected,mock_action,pass',...rows.map(r=>[r.id,r.min,r.verified,r.appointment,r.previous,r.expected,r.actual,r.pass].join(','))].join('\r\n'));
+$('json').onclick=()=>download('json',JSON.stringify(lab.pack(rule,lab.preview(rule)),null,2));
+$('policy').oninput=$('tz').onchange=refresh;
+function loadCutoff(h){$('tz').value='UTC';$('policy').value=lab.draft(h);refresh()}
+$('reset').onclick=()=>loadCutoff(48);
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>loadCutoff(parseInt(b.textContent)));
+loadCutoff(48);
+$('sdk').onclick=()=>{
+  const row=rows.find(r=>r.id===selected);
+  const def=lab.pack(rule,[row]).evals[0];
+  const captured=sdkTrace.find(t=>JSON.stringify(t.body.eval)===JSON.stringify(def));
+  $('traceInfo').textContent=captured
+    ?'Recorded with @vapi-ai/server-sdk 3.0.0. Both requests were intercepted locally. No hosted evaluation ran.'
+    :'Request preview for this custom policy. Export the cases to check them with the official SDK. No hosted evaluation ran.';
+  $('traceCaller').textContent=row.id+' · '+notice(row.min)+' notice · '+(row.verified?'Verified':'Unverified')+' · Expect '+row.expected;
+  $('payload').textContent=JSON.stringify(captured?.body??{type:'eval',target:{type:'assistant',assistantId:'YOUR_TEST_ASSISTANT_ID'},eval:def},null,2);
+  $('evidence').showModal();
+  $('evidence').scrollTop=0;
+};
+$('close').onclick=()=>$('evidence').close();
+</script>
+</body></html>

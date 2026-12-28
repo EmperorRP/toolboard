@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turnline for Manufact | Rahul Pujari</title>
+<link rel="icon" href="/rp.svg" type="image/svg+xml">
+<link rel="canonical" href="https://tools.rahulpujari.com/manufact/">
+<meta name="description" content="Inspect changing owners, deadlines and proposals in two sample calls. Explore a working MCP example built with Manufact’s mcp-use.">
+<meta property="og:title" content="Turnline for Manufact | Rahul Pujari">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tools.rahulpujari.com/manufact/">
+<meta property="og:image" content="https://tools.rahulpujari.com/manufact/preview.png">
+<meta property="og:image:alt" content="Turnline for Manufact demo report">
+<meta property="og:description" content="Inspect changing owners, deadlines and proposals in two sample calls. Explore a working MCP example built with Manufact’s mcp-use.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f9fd;color:#192449;font:16px/1.5 "Segoe UI",Arial,sans-serif}main{max-width:1160px;margin:auto;padding:0 36px}
+header,nav,.brand,.spread,.line,.tag{display:flex;align-items:center;gap:12px}.spread,header{justify-content:space-between}
+header{height:88px;border-bottom:1px solid #d9ddee;max-width:1088px;width:calc(100% - 36px);margin:auto}.brand{font-size:23px;font-weight:700;letter-spacing:-1px}.brand svg{color:#4746cd}
+button,select{font:600 14px "Segoe UI",Arial;cursor:pointer;border:1px solid #ccd2e4;color:inherit;background:white;padding:11px 15px;border-radius:9px}
+button:focus-visible,select:focus-visible{outline:3px solid #6866ff;outline-offset:2px}button:hover,select:hover{border-color:#5551cf}
+#save{background:#403fc2;color:white;border-color:#403fc2}#save:disabled{opacity:.5}small,footer,.hint,label{font-size:14px;color:#546181}
+.intro{padding:42px 0 36px}.intro p{margin:0;color:#505d83;font-weight:500;font-size:18px}
+h1{font-size:clamp(34px,4vw,53px);line-height:1.13;letter-spacing:-.045em;margin:10px 0 15px;font-weight:650;max-width:1000px}
+.layout{display:grid;grid-template-columns:1.14fr 1fr;align-items:start;gap:34px}
+h2{font-size:19px;letter-spacing:-.3px;margin:0}.choice{display:grid;grid-template-columns:1fr 1fr 1fr 14px;align-items:center;gap:8px;width:100%;padding:20px 13px;text-align:left;border-radius:8px;font-size:18px;border:1px solid transparent;background:transparent}
+.choice[aria-pressed=true]{background:#e9ecff;color:#3335a9;border-color:#bdc2fd}
+.labels{font-size:13px;padding-top:14px;padding-bottom:10px;color:#516080;font-weight:500}
+.choice b{font-size:15px;font-weight:600}.old{font-weight:400;color:#5a6583}.new{font-weight:650}.choice em{font-weight:500;color:#834a08;font-size:15px;font-style:normal}
+#rows{border-bottom:1px solid #dadfee;padding-bottom:12px}.note{margin-top:22px;font-size:15px;line-height:1.7}.note b{font-weight:650}
+aside{background:#202957;color:white;border-radius:16px;padding:26px 28px}.title{color:#c5ccff;font-size:14px}
+article{padding:19px 0 0;margin-top:17px;border-top:1px solid #495486}
+.line{font-size:14px;gap:9px;color:#c4cbef}.line strong{color:white}.time{margin-left:auto;font-variant-numeric:tabular-nums}
+blockquote{margin:9px 0 0;font:22px/1.5 Georgia,serif;color:#f6f8ff}mark{color:#192449;background:#d8f7a9;padding:1px 3px;border-radius:3px}
+footer{border-top:1px solid #d9ddee;padding:16px 0 30px;margin-top:28px}.hint{color:#454bb0}
+.verify{display:flex;align-items:center;gap:14px;padding:15px 0;border-top:1px solid #d9ddee;margin-top:20px;flex-wrap:wrap}
+.verify strong{font-weight:650;color:#256149}.verify small{flex:1;min-width:240px}
+#inspect{color:#3335a9;display:flex;gap:10px;align-items:center}
+dialog{border:0;border-radius:14px;color:inherit;width:min(870px,94vw);max-height:92dvh;padding:0}
+dialog::backdrop{background:rgba(12,20,50,.62)}
+.sheet{padding:23px 27px}.sheet p{max-width:72ch;font-size:15px}
+.sheet h2{font-size:22px}.sheet h3{font-size:15px;margin:15px 0 6px}
+pre{font:14px/1.48 Consolas,monospace;color:#eef1ff;background:#202957;border-radius:9px;padding:14px 18px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#response{overflow:auto;max-height:32dvh}#tools{display:flex;gap:6px;flex-wrap:wrap}
+#tools button[aria-pressed=true]{background:#e9ecff;color:#3335a9;border-color:#bdc2fd}
+@media(max-width:530px){.sheet{padding:14px}.sheet h2{font-size:18px}#tools button{font-size:13px;padding:8px}pre{font-size:12px}#inspect{width:100%;justify-content:center}.verify{gap:7px}#save,select{font-size:12px!important;padding:9px 6px!important}nav{gap:6px}}
+@media(max-width:860px){.layout{grid-template-columns:1fr;gap:20px}header{height:auto;padding:15px 0;flex-wrap:wrap}nav{flex-wrap:wrap}main{padding:0 18px}.intro{padding:27px 0}.choice{font-size:16px;padding:14px 7px}.choice.labels{font-size:12px}label{display:none}.choice b{font-size:14px}.spread{flex-wrap:wrap}aside{padding:22px}#save,select{font-size:13px;padding:10px}footer{margin-top:28px}blockquote{font-size:20px}}
+</style>
+<div id="rp-controls"></div>
+<script>
+(()=>{
+const ui=document.querySelector('#rp-controls').attachShadow({mode:'open'});
+ui.innerHTML=`
+<style>
+:host{display:block; color:#172624; font:500 14px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+nav{background:#f1f3ef;border-bottom:1px solid #c4d2ca}
+.bar,.by,.actions,.dialog-head{display:flex;align-items:center;gap:14px}
+.bar,.dialog-head{justify-content:space-between}
+.bar{max-width:1300px;margin:auto;padding:9px 3%}
+a,button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;font-weight:650;text-decoration:none}
+.home{display:flex;align-items:center;gap:8px}
+.home b{display:grid;place-items:center;background:#172624;color:white;border-radius:50%;width:27px;height:27px;font-size:10px}
+.all{border-left:1px solid #b3c4be;padding-left:14px;color:#27665a}
+#watch{background:#1b443b;color:white;border-radius:6px;padding:7px 13px;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,a:focus-visible{outline:3px solid #5989ef;outline-offset:3px}
+button:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+dialog{color:inherit;background:white;border:0;border-radius:12px;padding:0;width:min(94vw,1050px);max-height:96dvh}
+dialog::backdrop{background:#0b141cc9}
+.dialog-head{padding:14px 20px;border-bottom:1px solid #dae2de;font-weight:700}
+.dialog-head button{padding:4px;color:#27665a}
+video{display:block;width:100%;max-height:calc(95dvh - 72px);background:#101726}
+#notes{width:min(94vw,570px)}article{padding:18px 24px 24px;font-size:16px}p{margin:0 0 16px}
+article a{color:#27665a;text-decoration:underline}
+@media(max-width:600px){.bar{font-size:13px}.bar,.actions,.by{gap:10px}.home span{display:none}.all{border:0;padding:0}#watch{padding:7px 8px}}
+@media(max-width:360px){.home{display:none}}
+</style>
+<nav aria-label="Demo navigation"><div class="bar"><div class="by"><a class="home" href="https://rahulpujari.com/" aria-label="Rahul Pujari portfolio"><b>RP</b><span>Rahul Pujari</span></a><a class="all" href="/">Toolboard</a></div>
+<div class="actions"><button id="about">Build notes</button><button id="watch"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z" fill="white"/></svg>Watch video</button></div></div></nav>
+<dialog id="film" aria-labelledby="film-title"><div class="dialog-head"><span id="film-title">Turnline for Manufact</span><button>Close</button></div><video controls playsinline preload="none" src="walkthrough.mp4" aria-label="Silent walkthrough with on-screen captions"></video></dialog>
+<dialog id="notes" aria-labelledby="notes-title"><div class="dialog-head"><span id="notes-title">Independent demo by Rahul Pujari</span><button>Close</button></div><article><p><strong>Which promises survived the second meeting?</strong></p><p>I built two read-only MCP tools to list meetings and compare decisions. An answer is useful only if you can trace it back to what people actually agreed to.</p><p>Select the due date to compare the exact quotes. Then remove the approval or introduce conflicting owners. See what you can still promise the customer.</p><p>The example uses fictional calls with hand-reviewed annotations. I tested a local mcp-use server with an MCP client. The portfolio runs in the browser. Download the example to run the server yourself.</p><a href="https://manufact.com/mcp-use" target="_blank" rel="noopener">Manufact mcp-use documentation ↗</a><p><a href="./turnline-mcp.zip" download>Download the runnable example (.zip)</a></p></article></dialog>`;
+const q=s=>ui.querySelector(s);
+ui.querySelectorAll('dialog').forEach(d=>{d.querySelector('button').onclick=()=>d.close()});
+q('#about').onclick=()=>q('#notes').showModal();
+q('#watch').onclick=()=>{q('#film').showModal();q('video').play().catch(()=>{})};
+q('#film').onclose=()=>q('video').pause();
+})();
+</script>
+<header>
+<div class="brand"><svg width="34" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 14v8m7-15v22m7-17v12m7-19v26m7-18v10"/></svg>Turnline</div>
+<nav><label for="scenario">Call scenario</label><select id="scenario" aria-label="Call scenario"><option value="baseline">Confirmed change</option><option value="missing">Remove approval</option><option value="conflict">Conflicting owners</option></select><button id="save">↓ Export JSON</button></nav>
+</header>
+<main>
+<div class="intro" aria-live="polite"><p>What can we promise the customer?</p><h1 id="answer"></h1><div id="summary"></div></div>
+<div class="layout">
+<section><h2>CSV export</h2><div class="choice labels"><span>Decision</span><span>Mar 3 · Kickoff</span><span>Mar 8 · Review</span></div><div id="rows"></div>
+<div class="note"><b>Still open</b><br>Priya suggested PDF support. No one committed to shipping it.</div>
+<p class="hint">Select a decision to check the original wording.</p>
+</section>
+<aside aria-live="polite"><div class="spread"><h2 id="evidence"></h2><span class="title" id="count"></span></div><div id="quotes"></div></aside>
+</div>
+<section class="verify"><strong>✓ Local MCP run verified</strong><small id="version"></small>
+<button id="inspect" aria-haspopup="dialog"><span aria-hidden="true">{ }</span> Inspect MCP results</button></section>
+<footer class="spread"><span>Fictional meetings with reviewed annotations</span><span id="state">Captured comparison · decisions.v1</span></footer>
+</main>
+<dialog id="protocol" aria-labelledby="dialog-title"><div class="sheet">
+<div class="spread"><h2 id="dialog-title">MCP verification</h2><button id="dismiss">Close</button></div>
+<p>A local client called two read-only tools on my mcp-use server. All three comparisons matched the expected decisions and citations. This page displays those saved responses.</p>
+<div id="tools"><button id="listing">list_meetings</button><button id="comparison">compare_decisions</button></div>
+<h3>Tool call</h3><pre id="request"></pre>
+<h3>Structured response</h3><pre id="response" tabindex="0"></pre>
+<p><small id="recorded"></small></p></div></dialog>
+<script>
+const capture={"server":{"name":"turnline","version":"1.0.0"},"transport":"Streamable HTTP","verifiedAt":"2026-12-28T15:30:39.869Z","calls":{"meetings":{"name":"list_meetings","arguments":{},"content":[{"type":"text","text":"March 3 Project kickoff, March 8 Delivery review"}],"structuredContent":{"meetings":[{"id":"kickoff","title":"Project kickoff","date":"March 3"},{"id":"review","title":"Delivery review","date":"March 8"}]}},"comparisons":{"baseline":{"name":"compare_decisions","arguments":{"scenario":"baseline"},"content":[{"type":"text","text":"owner = Alex [owner1, owner2]\ndate = March 16 [date1, date2]\nextra = proposed [pdf]"}],"structuredContent":{"schema":"decisions.v1","scenario":"baseline","decisions":[{"id":"owner1","subject":"CSV export","field":"owner","value":"Priya","status":"confirmed","meetingId":"kickoff","turnId":"t1","speaker":"Priya","timestamp":"02:10","quote":"I’ll ship the CSV export on March 12."},{"id":"date1","subject":"CSV export","field":"date","value":"March 12","status":"confirmed","meetingId":"kickoff","turnId":"t1","speaker":"Priya","timestamp":"02:10","quote":"I’ll ship the CSV export on March 12."},{"id":"owner2","subject":"CSV export","field":"owner","value":"Alex","status":"confirmed","supersedes":"owner1","meetingId":"review","turnId":"t2","speaker":"Alex","timestamp":"04:05","quote":"We agreed I’ll take the CSV export. March 16 is confirmed."},{"id":"date2","subject":"CSV export","field":"date","value":"March 16","status":"confirmed","supersedes":"date1","meetingId":"review","turnId":"t2","speaker":"Alex","timestamp":"04:05","quote":"We agreed I’ll take the CSV export. March 16 is confirmed."},{"id":"pdf","subject":"CSV export","field":"extra","value":"PDF","status":"proposed","meetingId":"review","turnId":"t3","speaker":"Priya","timestamp":"04:20","quote":"We could add PDF on Friday if there’s time."}],"fields":[{"field":"owner","status":"confirmed","value":"Alex","conflict":false,"evidence":["owner1","owner2"]},{"field":"date","status":"confirmed","value":"March 16","conflict":false,"evidence":["date1","date2"]},{"field":"extra","status":"proposed","value":null,"conflict":false,"evidence":["pdf"]}]}},"missing":{"name":"compare_decisions","arguments":{"scenario":"missing"},"content":[{"type":"text","text":"owner = unresolved [owner1, owner4]\ndate = unresolved [date1, date4]\nextra = proposed [pdf]"}],"structuredContent":{"schema":"decisions.v1","scenario":"missing","decisions":[{"id":"owner1","subject":"CSV export","field":"owner","value":"Priya","status":"confirmed","meetingId":"kickoff","turnId":"t1","speaker":"Priya","timestamp":"02:10","quote":"I’ll ship the CSV export on March 12."},{"id":"date1","subject":"CSV export","field":"date","value":"March 12","status":"confirmed","meetingId":"kickoff","turnId":"t1","speaker":"Priya","timestamp":"02:10","quote":"I’ll ship the CSV export on March 12."},{"id":"owner4","subject":"CSV export","field":"owner","value":null,"status":"unresolved","supersedes":"owner1","meetingId":"review","turnId":"t5","speaker":"Alex","timestamp":"04:05","quote":"We still need to agree on the owner and delivery date."},{"id":"date4","subject":"CSV export","field":"date","value":null,"status":"unresolved","supersedes":"date1","meetingId":"review","turnId":"t5","speaker":"Alex","timestamp":"04:05","quote":"We still need to agree on the owner and delivery date."},{"id":"pdf","subject":"CSV export","field":"extra","value":"PDF","status":"proposed","meetingId":"review","turnId":"t3","speaker":"Priya","timestamp":"04:20","quote":"We could add PDF on Friday if there’s time."}],"fields":[{"field":"owner","status":"unresolved","value":null,"conflict":false,"evidence":["owner1","owner4"]},{"field":"date","status":"unresolved","value":null,"conflict":false,"evidence":["date1","date4"]},{"field":"extra","status":"proposed","value":null,"conflict":false,"evidence":["pdf"]}]}},"conflict":{"name":"compare_decisions","arguments":{"scenario":"conflict"},"content":[{"type":"text","text":"owner = unresolved [owner1, owner2, owner3]\ndate = March 16 [date1, date2]\nextra = proposed [pdf]"}],"structuredContent":{"schema":"decisions.v1","scenario":"conflict","decisions":[{"id":"owner1","subject":"CSV export","field":"owner","value":"Priya","status":"confirmed","meetingId":"kickoff","turnId":"t1","speaker":"Priya","timestamp":"02:10","quote":"I’ll ship the CSV export on March 12."},{"id":"date1","subject":"CSV export","field":"date","value":"March 12","status":"confirmed","meetingId":"kickoff","turnId":"t1","speaker":"Priya","timestamp":"02:10","quote":"I’ll ship the CSV export on March 12."},{"id":"owner2","subject":"CSV export","field":"owner","value":"Alex","status":"confirmed","supersedes":"owner1","meetingId":"review","turnId":"t2","speaker":"Alex","timestamp":"04:05","quote":"We agreed I’ll take the CSV export. March 16 is confirmed."},{"id":"date2","subject":"CSV export","field":"date","value":"March 16","status":"confirmed","supersedes":"date1","meetingId":"review","turnId":"t2","speaker":"Alex","timestamp":"04:05","quote":"We agreed I’ll take the CSV export. March 16 is confirmed."},{"id":"pdf","subject":"CSV export","field":"extra","value":"PDF","status":"proposed","meetingId":"review","turnId":"t3","speaker":"Priya","timestamp":"04:20","quote":"We could add PDF on Friday if there’s time."},{"id":"owner3","subject":"CSV export","field":"owner","value":"June","status":"confirmed","meetingId":"review","turnId":"t4","speaker":"June","timestamp":"04:46","quote":"I’m also confirmed as owner of the CSV export."}],"fields":[{"field":"owner","status":"unresolved","value":null,"conflict":true,"evidence":["owner1","owner2","owner3"]},{"field":"date","status":"confirmed","value":"March 16","conflict":false,"evidence":["date1","date2"]},{"field":"extra","status":"proposed","value":null,"conflict":false,"evidence":["pdf"]}]}}}},"version":"2.14.0"};
+const $=id=>document.getElementById(id)
+const meetings=capture.calls.meetings.structuredContent.meetings
+$('version').textContent='Manufact’s mcp-use '+capture.version+' · Two read-only tools · Three saved comparisons'
+$('recorded').textContent=capture.transport+' · Loopback · '+new Date(capture.verifiedAt).toLocaleString()
+function details(listing){
+  const record=listing?capture.calls.meetings:capture.calls.comparisons[$('scenario').value]
+  $('request').textContent=JSON.stringify({name:record.name,arguments:record.arguments},null,2)
+  $('response').textContent=JSON.stringify(record.structuredContent,null,2)
+  $('response').scrollTop=0
+  $('listing').setAttribute('aria-pressed',String(listing))
+  $('comparison').setAttribute('aria-pressed',String(!listing))
+}
+$('inspect').onclick=()=>{details(false);$('protocol').showModal()}
+$('listing').onclick=()=>details(true)
+$('comparison').onclick=()=>details(false)
+$('dismiss').onclick=()=>$('protocol').close()
+const labels={owner:'Owner',date:'Due date',extra:'Add-on'}
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let report,selected='owner'
+function evidence(){
+  const field=report.fields.find(f=>f.field===selected)
+  const entries=field.evidence.map(id=>report.decisions.find(d=>d.id===id))
+  $('evidence').textContent=labels[selected]+' evidence'
+  $('count').textContent=entries.length+(entries.length===1?' source':' sources')
+  $('quotes').innerHTML=entries.map(d=>{
+    const call=meetings.find(c=>c.id===d.meetingId)
+    const focus=d.value==='Priya'?'I’ll ship':d.value==='Alex'?'I’ll take':d.value==='June'?'confirmed as owner':d.value||'still need to agree'
+    const html=escapeText(d.quote).replace(escapeText(focus),'<mark>'+escapeText(focus)+'</mark>')
+    return '<article><div class="line"><strong>'+escapeText(d.speaker)+'</strong> · '+escapeText(call.date)+'<span class="time">'+escapeText(d.timestamp)+'</span></div><blockquote>“'+html+'”</blockquote></article>'
+  }).join('')
+  document.querySelectorAll('[data-field]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.field===selected)))
+}
+function render(){
+  $('save').disabled=true
+  report=capture.calls.comparisons[$('scenario').value].structuredContent
+  const [owner,date]=report.fields
+  $('answer').textContent=owner.conflict?'March 16 is set. Ownership needs review.':owner.value?owner.value+' will ship the CSV export on '+date.value+'.':'The owner and date need confirmation.'
+  $('summary').textContent=owner.conflict?'Alex and June both claim ownership. Neither approval replaces the other.':owner.value?'Priya handed the work to Alex. The deadline moved back four days.':'The second call reopened both decisions. The original agreement remains in the record.'
+  $('rows').innerHTML=report.fields.map(f=>{
+    const before=report.decisions.find(d=>d.id===f.evidence[0])
+    const current=f.value?escapeText(f.value):'<em>'+(f.conflict?'Conflict':f.status==='proposed'?'PDF idea':'Unresolved')+'</em>'
+    return '<button class="choice" data-field="'+f.field+'"><b>'+labels[f.field]+'</b><span class="old">'+(before.meetingId==='kickoff'?escapeText(before.value):'—')+'</span><span class="new">'+current+'</span><span>›</span></button>'
+  }).join('')
+  document.querySelectorAll('[data-field]').forEach(btn=>btn.onclick=()=>{selected=btn.dataset.field;evidence()})
+  evidence()
+  $('state').textContent='Captured comparison · decisions.v1'
+  $('save').disabled=false
+}
+$('scenario').onchange=()=>{selected='owner';render()}
+$('save').onclick=()=>{
+  const file=new Blob([JSON.stringify(report,null,2)],{type:'application/json'})
+  const el=document.createElement('a')
+  el.download='decisions.v1.json'
+  el.href=URL.createObjectURL(file)
+  el.click()
+  setTimeout(()=>URL.revokeObjectURL(el.href),3000)
+  $('state').textContent='Export prepared · decisions.v1.json'
+}
+render()
+</script></html>
