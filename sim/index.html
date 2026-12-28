@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Run Receipt for Sim | Rahul Pujari</title>
+<link rel="icon" href="/rp.svg" type="image/svg+xml">
+<link rel="canonical" href="https://tools.rahulpujari.com/sim/">
+<meta name="description" content="Follow a Sim workflow after a lost response. Match the run to CRM records and export a masked support summary.">
+<meta property="og:title" content="Run Receipt for Sim | Rahul Pujari">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tools.rahulpujari.com/sim/">
+<meta property="og:image" content="https://tools.rahulpujari.com/sim/preview.png">
+<meta property="og:image:alt" content="Run Receipt for Sim demo report">
+<meta property="og:description" content="Follow a Sim workflow after a lost response. Match the run to CRM records and export a masked support summary.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f0f7;color:#231f3b;font:16px/1.5 'Segoe UI',system-ui,sans-serif}
+main,header,footer{width:min(1130px,92%);margin:auto}
+header,footer,.line,.actions,.brand{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:20px 0;border-bottom:1px solid #d6d2e4}
+.brand{font-size:22px;letter-spacing:-.04em;font-weight:750;gap:12px}
+.brand i{display:block;width:29px;height:32px;transform:rotate(-8deg);background:linear-gradient(white,white) 6px 8px/17px 3px no-repeat,linear-gradient(white,white) 6px 15px/12px 3px no-repeat,#5935ce;clip-path:polygon(0 0,100% 0,100% 100%,83% 88%,66% 100%,50% 88%,33% 100%,17% 88%,0 100%)}
+label,.small,footer{font-size:14px;color:#615d77}
+select,button{font:600 15px inherit;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;color:inherit;background:white;border:1px solid #c5bfd5;border-radius:8px;padding:10px 15px;min-height:42px}
+select{margin-left:10px}
+button:hover,select:hover{border-color:#5935ce;color:#5935ce}
+:focus-visible{outline:3px solid #836af4;outline-offset:3px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,4vw,49px);line-height:1.16;letter-spacing:-.048em;margin:4px 0 10px}
+h2{font-size:20px;letter-spacing:-.025em}
+.intro{padding:28px 0}
+.intro p{color:#524f69;font-size:17px}
+.trace{display:grid;grid-template-columns:1.25fr 1fr;box-shadow:0 8px 32px #1811390b;border-radius:18px;overflow:hidden}
+.events,.receipt{padding:28px 32px;min-width:0}
+.events{background:white}
+.receipt{background:#292443;color:white;display:flex;flex-direction:column;gap:14px;position:relative}
+.receipt:before{content:'';position:absolute;inset:0 auto 0 -6px;width:14px;background:radial-gradient(circle 6px at 100% 10px,#292443 95%,transparent) 0 0/8px 20px repeat-y}
+ol{list-style:none;padding:0;margin:20px 0 0}
+li{display:grid;grid-template-columns:74px 1fr;position:relative;padding:0 0 21px 0}
+li:last-child{padding:0}
+li b{display:block;font-weight:650}
+li div{padding-left:24px;min-width:0}
+li:before{position:absolute;content:'';left:74px;top:10px;bottom:-10px;border-left:2px solid #dcd6f6}
+li:last-child:before{display:none}
+li:after{content:'';width:11px;height:11px;background:#6242cd;border:3px solid white;position:absolute;left:66px;top:4px;border-radius:50%}
+li[data-phase=wait]:after{background:#aea9c2}
+li[data-phase=alert]:after{background:#c76312}
+.time{font-size:13px;color:#625d77;padding-top:3px}
+code,.time{font-family:Consolas,'Courier New',monospace;overflow-wrap:anywhere}
+.receipt .line{color:#d3cce9;font-size:14px}
+#status{font-size:clamp(26px,3vw,37px);font-weight:650;letter-spacing:-.04em;line-height:1.1;color:#ffdc85}
+#status[data-tone=ok]{color:#99e9cd}
+#status[data-tone=alert]{color:#ffb8ac}
+#summary{color:#e7e3f2;min-height:48px}
+dl{margin:0;border-top:1px dashed #857f9b;padding-top:12px;font-size:15px}
+dl div{display:flex;gap:16px;justify-content:space-between;margin:5px 0}
+dt{color:#c7c2dc}
+dd{margin:0;text-align:right;font-weight:600}
+.receipt button{margin-top:auto;color:#241e41;background:#dfd6ff;border:0;padding:12px}
+.receipt button:hover{background:white}
+footer{padding:22px 0;flex-wrap:wrap;gap:14px}
+.actions{gap:10px;flex-wrap:wrap}
+dialog{width:min(94%,650px);color:inherit;border:0;border-radius:18px;padding:24px}
+dialog::backdrop{background:#151128aa}
+dialog p{margin:14px 0}
+pre{background:#f0eff7;padding:14px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.4 Consolas,monospace}
+@media(max-width:900px){
+ .trace{grid-template-columns:1fr 1fr}
+ .events,.receipt{padding:22px}
+ li{grid-template-columns:63px 1fr}
+ li:after{left:54px}li:before{left:62px}
+}
+@media(max-width:740px){
+ header{flex-wrap:wrap;gap:12px;padding:14px 0}
+ label{width:100%;display:flex;align-items:center;justify-content:space-between}
+ select{max-width:75%;padding:9px}
+ .intro{padding:22px 0}.intro p{font-size:16px}
+ .trace{display:flex;flex-direction:column-reverse}
+ .events,.receipt{padding:20px}
+ .receipt:before{display:none}
+ .receipt{gap:10px}
+ .actions{width:100%}
+ .actions button{flex:1;font-size:14px;padding:10px 5px}
+ footer{flex-direction:column-reverse;align-items:start}
+}
+</style>
+</head>
+<body>
+<div id="rp-controls"></div>
+<script>
+(()=>{
+const ui=document.querySelector('#rp-controls').attachShadow({mode:'open'});
+ui.innerHTML=`
+<style>
+:host{display:block; color:#172624; font:500 14px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+nav{background:#f1f3ef;border-bottom:1px solid #c4d2ca}
+.bar,.by,.actions,.dialog-head{display:flex;align-items:center;gap:14px}
+.bar,.dialog-head{justify-content:space-between}
+.bar{max-width:1300px;margin:auto;padding:9px 3%}
+a,button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;font-weight:650;text-decoration:none}
+.home{display:flex;align-items:center;gap:8px}
+.home b{display:grid;place-items:center;background:#172624;color:white;border-radius:50%;width:27px;height:27px;font-size:10px}
+.all{border-left:1px solid #b3c4be;padding-left:14px;color:#27665a}
+#watch{background:#1b443b;color:white;border-radius:6px;padding:7px 13px;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,a:focus-visible{outline:3px solid #5989ef;outline-offset:3px}
+button:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+dialog{color:inherit;background:white;border:0;border-radius:12px;padding:0;width:min(94vw,1050px);max-height:96dvh}
+dialog::backdrop{background:#0b141cc9}
+.dialog-head{padding:14px 20px;border-bottom:1px solid #dae2de;font-weight:700}
+.dialog-head button{padding:4px;color:#27665a}
+video{display:block;width:100%;max-height:calc(95dvh - 72px);background:#101726}
+#notes{width:min(94vw,570px)}article{padding:18px 24px 24px;font-size:16px}p{margin:0 0 16px}
+article a{color:#27665a;text-decoration:underline}
+@media(max-width:600px){.bar{font-size:13px}.bar,.actions,.by{gap:10px}.home span{display:none}.all{border:0;padding:0}#watch{padding:7px 8px}}
+@media(max-width:360px){.home{display:none}}
+</style>
+<nav aria-label="Demo navigation"><div class="bar"><div class="by"><a class="home" href="https://rahulpujari.com/" aria-label="Rahul Pujari portfolio"><b>RP</b><span>Rahul Pujari</span></a><a class="all" href="/">Toolboard</a></div>
+<div class="actions"><button id="about">Build notes</button><button id="watch"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z" fill="white"/></svg>Watch video</button></div></div></nav>
+<dialog id="film" aria-labelledby="film-title"><div class="dialog-head"><span id="film-title">Run Receipt for Sim</span><button>Close</button></div><video controls playsinline preload="none" src="walkthrough.mp4" aria-label="Silent walkthrough with on-screen captions"></video></dialog>
+<dialog id="notes" aria-labelledby="notes-title"><div class="dialog-head"><span id="notes-title">Independent demo by Rahul Pujari</span><button>Close</button></div><article><p><strong>The request timed out. Did the CRM update go through?</strong></p><p>I built Run Receipt for an engineer investigating a customer’s double-click. The client saves the run ID before sending the request. After a restart, it can look up that same run and count the CRM records tied to the request.</p><p>Select Check again to recover the missing result. Then switch to the duplicate case and compare the row IDs. What would you tell the customer?</p><p>I ran Sim’s official CLI against a local workflow API and a test CRM. This page replays those requests. The downloadable example includes the TypeScript client, SQLite journal and test cases.</p><a href="https://docs.sim.ai/api-reference/workflows/executeWorkflowV2" target="_blank" rel="noopener">Sim workflow API documentation ↗</a><p><a href="./run-receipt.zip" download>Download the runnable example (.zip)</a></p></article></dialog>`;
+const q=s=>ui.querySelector(s);
+ui.querySelectorAll('dialog').forEach(d=>{d.querySelector('button').onclick=()=>d.close()});
+q('#about').onclick=()=>q('#notes').showModal();
+q('#watch').onclick=()=>{q('#film').showModal();q('video').play().catch(()=>{})};
+q('#film').onclose=()=>q('video').pause();
+})();
+</script>
+<header>
+  <div class="brand"><i aria-hidden="true"></i>Run Receipt</div>
+  <label>Test case <select id="scenario"></select></label>
+</header>
+<main>
+  <section class="intro">
+    <div class="small" id="ticket"></div>
+    <h1>Did we log the lead twice?</h1>
+    <p id="question"></p>
+  </section>
+  <div class="trace">
+    <section class="events">
+      <div class="line"><h2>Request history</h2><span class="small">1 submission</span></div>
+      <ol id="events"></ol>
+    </section>
+    <section class="receipt" aria-live="polite">
+      <div class="line">CRM reconciliation <code id="key"></code></div>
+      <h2 id="status"></h2>
+      <p id="summary"></p>
+      <dl>
+        <div><dt>Saved run ID</dt><dd><code id="run"></code></dd></div>
+        <div><dt>Sim run</dt><dd id="result"></dd></div>
+        <div><dt>CRM rows</dt><dd id="rows"></dd></div>
+      </dl>
+      <button id="check">Check again</button>
+    </section>
+  </div>
+</main>
+<footer>
+  <span>Local replay with Sim CLI 2.3.20 and simulated workflow and CRM data</span>
+  <div class="actions">
+    <button id="inspect">Inspect requests</button>
+    <button id="save">Export masked JSON</button>
+  </div>
+</footer>
+<dialog id="details" aria-labelledby="details-title">
+  <div class="line"><h2 id="details-title">Sim CLI requests</h2><button id="dismiss">Close</button></div>
+  <p class="small">Captured on localhost. The journal pins the run ID and the CRM keeps the request key. Responses show selected fields.</p>
+  <pre id="execute"></pre>
+  <pre id="lookup"></pre>
+  <p id="crm"></p>
+</dialog>
+<script>
+const tickets = {"lost":{"ticket":"lost","number":4812,"title":"Lost response","job":{"workspace":"demo","workflow":"lead-sync","key":"lead-4812","runId":"run-4812-ad81"},"trace":[{"method":"POST","path":"/api/v2/workflows/lead-sync/execute","X-Run-Id":"run-4812-ad81","body":{"input":{"requestKey":"lead-4812"},"async":true},"status":"Connection lost"},{"method":"GET","path":"/api/v2/workflows/lead-sync/runs/run-4812-ad81?includeOutput=true","status":200,"data":{"runId":"run-4812-ad81","workflowId":"lead-sync","status":"completed"}}],"run":{"runId":"run-4812-ad81","workflowId":"lead-sync","status":"completed","trigger":"api","startedAt":"2026-01-12T09:30:00.000Z","endedAt":"2026-01-12T09:30:00.240Z","durationMs":240,"output":{"ok":true}},"rows":[{"id":"note-4812","requestKey":"lead-4812"}],"status":"Confirmed once"},"duplicate":{"ticket":"duplicate","number":4813,"title":"Two CRM rows","job":{"workspace":"demo","workflow":"lead-sync","key":"lead-4813","runId":"run-4813-ad81"},"trace":[{"method":"POST","path":"/api/v2/workflows/lead-sync/execute","X-Run-Id":"run-4813-ad81","body":{"input":{"requestKey":"lead-4813"},"async":true},"status":202,"data":{"runId":"run-4813-ad81"}},{"method":"GET","path":"/api/v2/workflows/lead-sync/runs/run-4813-ad81?includeOutput=true","status":200,"data":{"runId":"run-4813-ad81","workflowId":"lead-sync","status":"completed"}}],"run":{"runId":"run-4813-ad81","workflowId":"lead-sync","status":"completed","trigger":"api","startedAt":"2026-01-12T09:30:00.000Z","endedAt":"2026-01-12T09:30:00.240Z","durationMs":240,"output":{"ok":true}},"rows":[{"id":"note-4813","requestKey":"lead-4813"},{"id":"note-4913","requestKey":"lead-4813"}],"status":"Multiple writes"},"ambiguous":{"ticket":"ambiguous","number":4814,"title":"503 · Queue uncertain","job":{"workspace":"demo","workflow":"lead-sync","key":"lead-4814","runId":"run-4814-ad81"},"trace":[{"method":"POST","path":"/api/v2/workflows/lead-sync/execute","X-Run-Id":"run-4814-ad81","body":{"input":{"requestKey":"lead-4814"},"async":true},"status":503,"error":{"code":"SERVICE_UNAVAILABLE","message":"ASYNC_ENQUEUE_AMBIGUOUS","details":{"code":"ASYNC_ENQUEUE_AMBIGUOUS","runId":"run-4814-ad81"}}},{"method":"GET","path":"/api/v2/workflows/lead-sync/runs/run-4814-ad81?includeOutput=true","status":200,"data":{"runId":"run-4814-ad81","workflowId":"lead-sync","status":"completed"}}],"run":{"runId":"run-4814-ad81","workflowId":"lead-sync","status":"completed","trigger":"api","startedAt":"2026-01-12T09:30:00.000Z","endedAt":"2026-01-12T09:30:00.240Z","durationMs":240,"output":{"ok":true}},"rows":[{"id":"note-4814","requestKey":"lead-4814"}],"status":"Confirmed once"},"conflict":{"ticket":"conflict","number":4815,"title":"409 · ID claimed","job":{"workspace":"demo","workflow":"lead-sync","key":"lead-4815","runId":"run-4815-ad81"},"trace":[{"method":"POST","path":"/api/v2/workflows/lead-sync/execute","X-Run-Id":"run-4815-ad81","body":{"input":{"requestKey":"lead-4815"},"async":true},"status":409,"error":{"code":"CONFLICT","message":"RUN_ID_CONFLICT","details":{"code":"RUN_ID_CONFLICT","runId":"run-4815-ad81"}}},{"method":"GET","path":"/api/v2/workflows/lead-sync/runs/run-4815-ad81?includeOutput=true","status":200,"data":{"runId":"run-4815-ad81","workflowId":"lead-sync","status":"completed"}}],"run":{"runId":"run-4815-ad81","workflowId":"lead-sync","status":"completed","trigger":"api","startedAt":"2026-01-12T09:30:00.000Z","endedAt":"2026-01-12T09:30:00.240Z","durationMs":240,"output":{"ok":true}},"rows":[{"id":"note-4815","requestKey":"lead-4815"}],"status":"Confirmed once"},"missing":{"ticket":"missing","number":4816,"title":"Missing CRM row","job":{"workspace":"demo","workflow":"lead-sync","key":"lead-4816","runId":"run-4816-ad81"},"trace":[{"method":"POST","path":"/api/v2/workflows/lead-sync/execute","X-Run-Id":"run-4816-ad81","body":{"input":{"requestKey":"lead-4816"},"async":true},"status":202,"data":{"runId":"run-4816-ad81"}},{"method":"GET","path":"/api/v2/workflows/lead-sync/runs/run-4816-ad81?includeOutput=true","status":200,"data":{"runId":"run-4816-ad81","workflowId":"lead-sync","status":"completed"}}],"run":{"runId":"run-4816-ad81","workflowId":"lead-sync","status":"completed","trigger":"api","startedAt":"2026-01-12T09:30:00.000Z","endedAt":"2026-01-12T09:30:00.240Z","durationMs":240,"output":{"ok":true}},"rows":[],"status":"Still checking"},"denied":{"ticket":"denied","number":4817,"title":"Lookup denied","job":{"workspace":"demo","workflow":"lead-sync","key":"lead-4817","runId":"run-4817-ad81"},"trace":[{"method":"POST","path":"/api/v2/workflows/lead-sync/execute","X-Run-Id":"run-4817-ad81","body":{"input":{"requestKey":"lead-4817"},"async":true},"status":202,"data":{"runId":"run-4817-ad81"}},{"method":"GET","path":"/api/v2/workflows/lead-sync/runs/run-4817-ad81?includeOutput=true","status":403}],"run":null,"rows":[{"id":"note-4817","requestKey":"lead-4817"}],"status":"Needs review"},"mismatch":{"ticket":"mismatch","number":4818,"title":"Run ID mismatch","job":{"workspace":"demo","workflow":"lead-sync","key":"lead-4818","runId":"run-4818-ad81"},"trace":[{"method":"POST","path":"/api/v2/workflows/lead-sync/execute","X-Run-Id":"run-4818-ad81","body":{"input":{"requestKey":"lead-4818"},"async":true},"status":202,"data":{"runId":"run-4818-ad81"}},{"method":"GET","path":"/api/v2/workflows/lead-sync/runs/run-4818-ad81?includeOutput=true","status":200,"data":{"runId":"run-other","workflowId":"lead-sync","status":"completed"}}],"run":{"runId":"run-other","workflowId":"lead-sync","status":"completed","trigger":"api","startedAt":"2026-01-12T09:30:00.000Z","endedAt":"2026-01-12T09:30:00.240Z","durationMs":240,"output":{"ok":true}},"rows":[{"id":"note-4818","requestKey":"lead-4818"}],"status":"Needs review"}}
+const $ = id => document.getElementById(id)
+for (const item of Object.values(tickets)) $('scenario').add(new Option(item.title,item.ticket))
+const questions = {
+  lost: 'A rep clicked Save twice. The connection dropped before the first reply arrived.',
+  duplicate:'Sim finished the workflow. Two notes now appear on the same lead.',
+  ambiguous:'A 503 left the queue state uncertain. The workflow may already be running.',
+  conflict:'Sim returned a 409 because another request had already claimed this run ID.',
+  missing:'The workflow finished, but the rep still can’t find the note.',
+  denied:'The CRM shows a note. The support team can’t read the workflow run.',
+  mismatch:'The run returned by the lookup has a different ID from the one we saved.'
+}
+const submissions = {
+  lost:'Connection lost after dispatch',ambiguous:'503 · Queue state unknown',conflict:'409 · Run ID already claimed'
+}
+let item, checked
+function render() {
+  const {ticket,number,job,rows,run,trace} = item
+  const status = checked ? item.status : 'Still checking'
+  const runState = !run ? 'Access denied' : run.runId !== job.runId ? 'ID mismatch' : 'Completed'
+  const rowList = rows.map(row=>row.id).join(', ') || 'No matches'
+  const summary = {
+    'Confirmed once':'The original run completed. One CRM note carries this request key.',
+    'Multiple writes':'Two CRM notes share this request key. Review both records before taking action.',
+    'Needs review':run ? 'The returned ID differs from the saved ID. Check which run created the note.' : 'The run lookup returned 403. Ask someone with read access to verify the run.',
+    'Still checking':checked ? 'The run completed. Check when the CRM last synced before considering another submission.' : 'Look up the saved Sim run and count matching CRM notes without resending the request.'
+  }
+  $('ticket').textContent = 'Ticket #'+number+' · Lead sync'
+  $('question').textContent = questions[ticket]
+  $('key').textContent = job.key
+  $('run').textContent = job.runId
+  $('status').textContent = status
+  $('status').dataset.tone = status==='Confirmed once' ? 'ok' : status==='Still checking' ? 'wait' : 'alert'
+  $('summary').textContent = summary[status]
+  $('result').textContent = checked ? runState : 'Awaiting lookup'
+  $('rows').textContent = checked ? rowList : 'Unchecked'
+  const history = [
+    ['Journal','Saved the request before dispatch',job.key+' paired with '+job.runId],
+    ['Submit',submissions[ticket] || '202 · Workflow queued','Sim CLI sent one asynchronous request.',submissions[ticket]?'alert':''],
+    ['Restart','Reopened the saved request','The second click reused the original ID.'],
+    ['Lookup',checked ? 'Sim run · '+runState : 'Run status unknown', checked ? 'GET for '+job.runId+(run && run.runId !== job.runId?' returned '+run.runId:'.') : 'Check the original run ID.', checked ? runState==='Completed'?'':'alert':'wait'],
+    ['CRM',checked ? rows.length+' matching '+(rows.length===1?'note':'notes') : 'Pending CRM check', checked ? rowList : 'Find notes with key '+job.key+'.', checked ? rows.length===1?'':'alert':'wait']
+  ]
+  $('events').innerHTML = history.map(([label,title,detail,phase]) =>
+    '<li data-phase="'+(phase||'')+'"><span class="time">'+label+'</span><div><b>'+title+'</b><span class="small">'+detail+'</span></div></li>'
+  ).join('')
+  $('check').textContent = checked ? 'Restart replay' : 'Check again'
+  $('execute').textContent = JSON.stringify(trace[0],null,2)
+  $('lookup').textContent = checked ? JSON.stringify(trace[1],null,2) : 'Run lookup pending'
+  $('crm').textContent = checked ? 'CRM notes for '+job.key+' · '+rowList : 'CRM lookup pending'
+}
+$('scenario').onchange = () => {
+  item = tickets[$('scenario').value]
+  checked = !submissions[item.ticket]
+  render()
+}
+$('check').onclick = () => {checked = !checked; render()}
+$('inspect').onclick = () => $('details').showModal()
+$('dismiss').onclick = () => $('details').close()
+$('save').onclick = () => {
+  const summary = {
+    source:'Local Sim CLI replay', case:item.title, submission:item.trace[0].status,
+    status:$('status').textContent, posts:1, lookups:checked ? 1 : 0,
+    run:$('result').textContent, matchingRows:checked ? item.rows.length : null
+  }
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(summary,null,2)],{type:'application/json'}))
+  a.download = 'run-receipt.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('scenario').value = 'lost'
+$('scenario').onchange()
+</script>
+</body>
+</html>

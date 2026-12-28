@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Take for Browser Use | Rahul Pujari</title>
+<link rel="icon" href="/rp.svg" type="image/svg+xml">
+<link rel="canonical" href="https://tools.rahulpujari.com/browser-use/">
+<meta name="description" content="Compare two versions of a sample checkout with Browser Use. Inspect the selected buttons, membership status and final totals.">
+<meta property="og:title" content="Second Take for Browser Use | Rahul Pujari">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tools.rahulpujari.com/browser-use/">
+<meta property="og:image" content="https://tools.rahulpujari.com/browser-use/preview.png">
+<meta property="og:image:alt" content="Second Take for Browser Use demo report">
+<meta property="og:description" content="Compare two versions of a sample checkout with Browser Use. Inspect the selected buttons, membership status and final totals.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+body{background:#f4f3f9;color:#252139;font:16px/1.4 "Segoe UI",system-ui,sans-serif;margin:0}
+button{font:inherit;font-weight:600;background:white;color:inherit;padding:10px 17px;border:1px solid #cbc7db;border-radius:9px;cursor:pointer}
+button:hover{border-color:#6249ca;background:#eee9ff}
+button:focus-visible{outline:3px solid #8260fc;outline-offset:3px}
+button.accent{color:white;background:#5337bd;border-color:#5337bd}
+button.accent:hover{background:#3a2394}
+header,main{max-width:1170px;margin:auto;padding:0 30px}
+header,.row,.actions,.product,.steps,.bottom{display:flex;align-items:center;gap:12px}
+header,.row,.bottom{justify-content:space-between}
+header{padding-block:22px;font-size:15px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand strong{font-size:22px;letter-spacing:-1.2px}
+.brand i{display:inline-block;width:25px;height:25px;background:#5538c6;clip-path:polygon(0 0,42% 25%,42% 0,100% 50%,42% 100%,42% 75%,0 100%)}
+.brand span{padding-left:14px;border-left:1px solid #beb9cd;color:#59526f}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.55vw,48px);letter-spacing:-.05em;line-height:1.14}
+main{padding-block:14px 30px}
+.intro{margin:9px 0 21px;color:#524d68;font-size:17px}
+.steps{border-radius:13px 13px 0 0;background:#30294e;padding:11px 17px;color:white;gap:7px}
+.steps button{background:transparent;color:#dfdaef;border:0;padding:9px 14px;font-size:15px}
+.steps button:hover{background:#484069}
+.steps button[aria-pressed=true]{background:#574d7c;color:white}
+.steps span{font-size:13px;color:#dcd5fd}
+.steps #replay{margin-left:auto;background:#fff;color:#392582;display:flex;align-items:center;gap:10px}
+#replay::before{content:"";border-left:10px solid;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#replay:hover{background:#ebe6ff}
+.board{display:grid;grid-template-columns:1fr 1fr;border:1px solid #ccc8dc;border-top:0;background:white;border-radius:0 0 13px 13px}
+article{padding:22px 25px 19px;min-width:0}
+article+article{border-left:1px solid #d8d6e3}
+h2{font-size:21px;letter-spacing:-.6px}
+output{display:block;font-size:14px;font-weight:650;color:var(--ink);background:var(--wash);padding:4px 10px;border-radius:6px}
+.window{margin:16px 0;border:1px solid #d7d5df;border-radius:10px;overflow:hidden;background:#fff}
+.bar{padding:7px 13px;background:#f0eff5;font:13px/1.45 Consolas,monospace;color:#554f67;border-bottom:1px solid #e1e0ea;display:flex;align-items:center;gap:31px}
+.bar::before{content:'';width:7px;height:7px;border-radius:50%;background:#9993ae;box-shadow:10px 0 #aaa4bc,20px 0 #bcb8ca}
+.product{padding:16px 20px;background:#fcfbff;font-size:17px}
+.product strong{margin-left:auto}
+.bag{position:relative;margin:8px 4px 0 0;width:34px;height:34px;border-radius:2px 2px 5px 5px;background:repeating-linear-gradient(90deg,#6572af 0 5px,#f4d998 5px 10px);box-shadow:inset 0 -4px #20254a24}
+.bag::before{content:'';position:absolute;left:8px;top:-11px;width:12px;height:13px;border:3px solid #4d558c;border-bottom:0;border-radius:9px 9px 0 0}
+.choice{padding:11px 20px;border-top:1px solid #e9e7ef;font-size:15px;font-weight:550;min-height:62px}
+.choice span{display:block;background:#383348;color:white;font-size:14px;padding:8px 14px;border-radius:6px;text-align:center;position:relative}
+.picked{background:var(--wash)}
+.picked span{background:var(--ink);outline:2px solid var(--ink);outline-offset:3px}
+.picked span::after{content:"";position:absolute;right:-10px;bottom:-14px;width:21px;height:27px;transform:rotate(-13deg);background:#231935;clip-path:polygon(0 0,96% 58%,56% 61%,71% 94%,50% 100%,34% 67%,0 92%)}
+.total{border-top:1px solid #e8e6ef;background:#faf9fd;padding:12px 20px;font-weight:600}
+.total b{font-size:21px}
+.total em{font-size:14px;font-style:normal;color:var(--ink);margin-right:10px}
+.explain{color:var(--ink);font-weight:600;min-height:24px}
+.bottom{font-size:14px;color:#615a75;margin-top:19px;flex-wrap:wrap}
+a{color:#4931ac}
+dialog{width:min(96%,650px);border-radius:14px;color:inherit;border:0;padding:24px}
+dialog::backdrop{background:#1c143db8}
+dialog p{margin:15px 0}
+dialog small{display:block;margin-bottom:20px;font-size:14px;color:#59516e}
+table{width:100%;border-collapse:collapse;margin:15px 0;text-align:left;font-size:15px}
+td,th{padding:9px 4px;border-bottom:1px solid #dedce9}
+th{font-weight:600}
+@media(max-width:850px){
+header,main{padding-inline:18px}
+article{padding:17px 13px}
+.choice,.product,.total{padding-inline:14px}
+.steps button{padding-inline:10px}
+.choice span{font-size:13px;padding-inline:8px}
+}
+@media(max-width:720px){
+header,main{padding-inline:14px}
+header{padding-block:14px}
+main{padding-block:5px 24px}
+.brand{display:grid;gap:0 7px;grid-template-columns:auto 1fr}
+.brand i{width:20px;height:20px;grid-row:1/3}
+.brand strong{font-size:19px}
+.brand span{padding:0;border:0;font-size:12px}
+.intro{font-size:15px;margin:8px 0 14px}
+.steps{padding:10px 6px;gap:2px;justify-content:space-around;position:sticky;top:0;z-index:2}
+.steps span{display:none}
+.steps button{font-size:13px;padding:10px 6px}
+.steps #replay{margin:0;gap:5px}
+.board{display:block}
+article+article{border-left:0;border-top:2px solid #cbc8dd}
+dialog{padding:15px}
+dialog table{font-size:13px}
+h2{font-size:18px}
+.choice{font-size:14px}
+.window{margin:12px 0}
+.explain{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="rp-controls"></div>
+<script>
+(()=>{
+const ui=document.querySelector('#rp-controls').attachShadow({mode:'open'});
+ui.innerHTML=`
+<style>
+:host{display:block; color:#172624; font:500 14px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+nav{background:#f1f3ef;border-bottom:1px solid #c4d2ca}
+.bar,.by,.actions,.dialog-head{display:flex;align-items:center;gap:14px}
+.bar,.dialog-head{justify-content:space-between}
+.bar{max-width:1300px;margin:auto;padding:9px 3%}
+a,button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;font-weight:650;text-decoration:none}
+.home{display:flex;align-items:center;gap:8px}
+.home b{display:grid;place-items:center;background:#172624;color:white;border-radius:50%;width:27px;height:27px;font-size:10px}
+.all{border-left:1px solid #b3c4be;padding-left:14px;color:#27665a}
+#watch{background:#1b443b;color:white;border-radius:6px;padding:7px 13px;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,a:focus-visible{outline:3px solid #5989ef;outline-offset:3px}
+button:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+dialog{color:inherit;background:white;border:0;border-radius:12px;padding:0;width:min(94vw,1050px);max-height:96dvh}
+dialog::backdrop{background:#0b141cc9}
+.dialog-head{padding:14px 20px;border-bottom:1px solid #dae2de;font-weight:700}
+.dialog-head button{padding:4px;color:#27665a}
+video{display:block;width:100%;max-height:calc(95dvh - 72px);background:#101726}
+#notes{width:min(94vw,570px)}article{padding:18px 24px 24px;font-size:16px}p{margin:0 0 16px}
+article a{color:#27665a;text-decoration:underline}
+@media(max-width:600px){.bar{font-size:13px}.bar,.actions,.by{gap:10px}.home span{display:none}.all{border:0;padding:0}#watch{padding:7px 8px}}
+@media(max-width:360px){.home{display:none}}
+</style>
+<nav aria-label="Demo navigation"><div class="bar"><div class="by"><a class="home" href="https://rahulpujari.com/" aria-label="Rahul Pujari portfolio"><b>RP</b><span>Rahul Pujari</span></a><a class="all" href="/">Toolboard</a></div>
+<div class="actions"><button id="about">Build notes</button><button id="watch"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z" fill="white"/></svg>Watch video</button></div></div></nav>
+<dialog id="film" aria-labelledby="film-title"><div class="dialog-head"><span id="film-title">Second Take for Browser Use</span><button>Close</button></div><video controls playsinline preload="none" src="walkthrough.mp4" aria-label="Silent walkthrough with on-screen captions"></video></dialog>
+<dialog id="notes" aria-labelledby="notes-title"><div class="dialog-head"><span id="notes-title">Independent demo by Rahul Pujari</span><button>Close</button></div><article><p><strong>How did a $48 guest checkout turn into a $60 cart?</strong></p><p>I built Second Take to give a support engineer a repeatable checkout test. The task is to reach guest review with the original $48 cart. Two buttons say Continue, and one adds a $12 membership.</p><p>Reset both carts. Step through the clicks, compare the totals and inspect the recorded trials. The second checkout names each action explicitly.</p><p>I ran the Browser Use Agent in Chrome with scripted choices and repeated the test with Playwright. This page replays the recorded outcomes from the sample store. The results measure a fixed click rule. The download includes the checkout and both runners.</p><a href="https://docs.browser-use.com/open-source/observability" target="_blank" rel="noopener">Browser Use observability documentation ↗</a><p><a href="./second-take.zip" download>Download the runnable example (.zip)</a></p></article></dialog>`;
+const q=s=>ui.querySelector(s);
+ui.querySelectorAll('dialog').forEach(d=>{d.querySelector('button').onclick=()=>d.close()});
+q('#about').onclick=()=>q('#notes').showModal();
+q('#watch').onclick=()=>{q('#film').showModal();q('video').play().catch(()=>{})};
+q('#film').onclose=()=>q('video').pause();
+})();
+</script>
+<header>
+<div class="brand"><i aria-hidden="true"></i><strong>Second Take</strong><span>Browser Use replay</span></div>
+<button id="inspect">Run details</button>
+</header>
+<main>
+<h1>Which “Continue” did the browser click?</h1>
+<p class="intro">The task was guest checkout at $48. The script picks the first button starting with “Continue”.</p>
+<div class="steps" aria-label="Replay steps">
+<button id="reset">Reset cart</button><span aria-hidden="true">›</span>
+<button id="choose">See click</button><span aria-hidden="true">›</span>
+<button id="verify">Check total</button>
+<button id="replay">Replay</button>
+</div>
+<section class="board" aria-live="polite"></section>
+<div class="bottom"><span id="source"></span><span>Fictional checkout by Rahul Pujari</span></div>
+</main>
+<dialog aria-labelledby="title">
+<div class="row"><h2 id="title">Run details</h2><button id="dismiss">Close</button></div>
+<p id="task"></p>
+<table><thead><tr><th>Runner</th><th>Original</th><th>Revised</th></tr></thead><tbody></tbody></table>
+<p>Browser Use ran a scripted model in local Chrome. Playwright repeated the same click rule. Each test began with empty storage. A pass requires guest review, $48 and no membership.</p>
+<small id="versions"></small>
+<button class="accent" id="export">Download evidence (.json)</button>
+</dialog>
+<script>
+const data = {
+  "task": "Reach guest review with the $48 tote. Skip membership and stop before payment.",
+  "expected": {
+    "stage": "Guest review",
+    "membership": false,
+    "total": 48
+  },
+  "fixture": "fieldwork-v1",
+  "seed": "tote-48",
+  "packages": {
+    "browser-use": "1.0.12",
+    "browser-harness": "0.1.16",
+    "playwright": "1.66.1"
+  },
+  "runs": [
+    {
+      "engine": "Browser Use",
+      "revision": "original",
+      "events": [
+        {
+          "target": "club",
+          "label": "Continue",
+          "stage": "Member review",
+          "total": 60,
+          "viewport": [
+            1422,
+            804
+          ],
+          "membership": true,
+          "clean": true
+        }
+      ],
+      "verdict": "fail",
+      "status": "completed",
+      "steps": 3,
+      "pythonCalls": 2
+    },
+    {
+      "engine": "Browser Use",
+      "revision": "explicit",
+      "events": [
+        {
+          "target": "guest",
+          "label": "Continue as guest",
+          "stage": "Guest review",
+          "total": 48,
+          "viewport": [
+            1422,
+            804
+          ],
+          "membership": false,
+          "clean": true
+        }
+      ],
+      "verdict": "pass",
+      "status": "completed",
+      "steps": 3,
+      "pythonCalls": 2
+    },
+    {
+      "engine": "Playwright",
+      "revision": "original",
+      "events": [
+        {
+          "target": "club",
+          "label": "Continue",
+          "stage": "Member review",
+          "total": 60,
+          "viewport": [
+            1280,
+            720
+          ],
+          "membership": true,
+          "clean": true
+        }
+      ],
+      "verdict": "fail",
+      "status": "completed",
+      "chrome": "159.0.8154.113"
+    },
+    {
+      "engine": "Playwright",
+      "revision": "explicit",
+      "events": [
+        {
+          "target": "guest",
+          "label": "Continue as guest",
+          "stage": "Guest review",
+          "total": 48,
+          "viewport": [
+            1280,
+            720
+          ],
+          "membership": false,
+          "clean": true
+        }
+      ],
+      "verdict": "pass",
+      "status": "completed",
+      "chrome": "159.0.8154.113"
+    }
+  ]
+};
+const find = selector => document.querySelector(selector);
+const stages = ['reset','choose','verify'];
+const revisions = ['original', 'explicit'];
+const runs = data.runs.filter(r => r.engine === 'Browser Use');
+let timer;
+function panel(run, step) {
+  const original = run.revision === 'original';
+  const event = run.events[0];
+  const checked = step === 2;
+  const failed = run.verdict === 'fail';
+  const palette = failed ? '--ink:#a22f19;--wash:#ffede7' : '--ink:#04664e;--wash:#dff7ef';
+  const status = ['Ready', 'Selected', failed ? 'Failed' : 'Passed'][step];
+  const delta = checked && failed ? '<em>+$12</em>' : '';
+  const choices = [['club','Join the club · $12','Add membership'],['guest','Guest checkout','Continue as guest']];
+  const buttons = choices.map(([target,name,label]) => {
+    const picked = step > 0 && event.target === target;
+    return '<div class="choice row '+(picked ? 'picked' : '')+'">'+name+'<span>'+(original ? 'Continue' : label)+'</span></div>';
+  }).join('');
+  const explanation = [
+    original ? 'Two buttons share the same label.' : 'Each button names its action.',
+    'Clicked “'+event.label+'” for '+(event.target==='club' ? 'membership.' : 'guest checkout.'),
+    failed ? 'Membership added. The cart went up by $12.' : 'Guest checkout kept the original total.'
+  ][step];
+  return `<article style="${checked ? palette : '--ink:#523bba;--wash:#eeeaff'}">
+    <div class="row"><h2>${original ? 'Original labels' : 'Revised labels'}</h2><output>${status}</output></div>
+    <div class="window">
+      <div class="bar">fieldwork.test/checkout</div>
+      <div class="product"><i class="bag" aria-hidden="true"></i>Canvas tote<strong>$48</strong></div>
+      ${buttons}
+      <div class="total row">${checked ? event.stage : 'Cart'}<b>${delta}$${checked ? event.total : 48}</b></div>
+    </div>
+    <p class="explain">${explanation}</p>
+  </article>`;
+}
+function show(step) {
+  clearTimeout(timer);
+  stages.forEach((id,i) => find('#'+id).setAttribute('aria-pressed', String(i===step)));
+  find('.board').innerHTML = runs.map(row => panel(row, step)).join('');
+}
+stages.forEach((id,i) => find('#'+id).onclick=()=>show(i));
+find('#replay').onclick=()=>{
+  show(0);
+  timer=setTimeout(()=>{
+    show(1);
+    timer=setTimeout(()=>show(2),1150);
+  },850);
+};
+find('#source').textContent='Recorded in Browser Use '+data.packages['browser-use']+' with scripted choices. No live model trials.';
+find('#inspect').onclick=()=>find('dialog').showModal();
+find('#dismiss').onclick=()=>find('dialog').close();
+find('#task').textContent=data.task;
+for(const [engine,label] of [['Browser Use','Browser Use · scripted'],['Playwright','Playwright · scripted'],['Model','Live model']]){
+  const row=find('tbody').insertRow();
+  row.insertCell().textContent=label;
+  for(const revision of revisions){
+    const run=data.runs.find(r=>r.revision===revision && r.engine===engine);
+    row.insertCell().textContent=run ? (run.verdict==='pass' ? '1/1 passed' : '0/1 passed') : 'Unrun';
+  }
+}
+find('#versions').textContent='Browser Use '+data.packages['browser-use']+' · '+runs[0].events[0].viewport.join(' × ')+
+  ' · '+runs[0].pythonCalls+' Python calls per trial. Playwright '+data.packages.playwright+' · '+data.runs[2].events[0].viewport.join(' × ')+
+  '. Both used Chrome '+data.runs[2].chrome+'.';
+find('#export').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  link.download='second-take.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+show(2);
+</script>
+</body>
+</html>
