@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webhook Replay for AgentPhone | Rahul Pujari</title>
+<link rel="icon" href="/rp.svg" type="image/svg+xml">
+<link rel="canonical" href="https://tools.rahulpujari.com/agentphone/">
+<meta name="description" content="Replay a lost acknowledgment, compare two webhook handlers and see how to prevent duplicate messages with the AgentPhone SDK.">
+<meta property="og:title" content="Webhook Replay for AgentPhone | Rahul Pujari">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tools.rahulpujari.com/agentphone/">
+<meta property="og:image" content="https://tools.rahulpujari.com/agentphone/preview.png">
+<meta property="og:image:alt" content="Webhook Replay for AgentPhone demo report">
+<meta property="og:description" content="Replay a lost acknowledgment, compare two webhook handlers and see how to prevent duplicate messages with the AgentPhone SDK.">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17233d;--sub:#56657e;--canvas:#f3f6fb;--blue:#254dda;--ok:#067552;--bad:#b73740;--edge:#dce3ee}
+body{margin:0;color:var(--ink);background:var(--canvas);font:15px/1.46 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+button,select{border:0;font:inherit;color:inherit;background:none;cursor:pointer;border-radius:7px}button:hover{background:#e9effb}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #6493ff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}h1,h2,p{margin:0}h1{font-size:clamp(23px,2.3vw,31px);letter-spacing:-.04em;line-height:1.2}h2{font-size:16px;letter-spacing:-.015em}small,.note{font-size:13px;color:var(--sub)}code,time,.mono{font:13px Consolas,monospace}
+header{background:white;border-bottom:1px solid var(--edge)}
+.wrap{max-width:1280px;padding:0 38px;margin:auto}.row,.brand,.tabs,.actions{display:flex;align-items:center;gap:12px}.row{justify-content:space-between}header .row{height:73px}.brand{font-size:21px;font-weight:700;letter-spacing:-.6px}.brand span{font-size:14px;font-weight:500;color:var(--sub);border-left:1px solid var(--edge);padding-left:16px;margin-left:5px;letter-spacing:0}
+.ghost{border:1px solid #ccd6e6;background:white;font-size:14px;font-weight:600;padding:8px 14px;display:inline-flex;align-items:center;gap:9px}
+main.wrap{display:grid;grid-template-columns:245px minmax(0,1fr);gap:34px;padding-top:40px;padding-bottom:36px}
+aside{padding-top:4px}.rail{margin:14px 0 22px;display:grid;gap:5px}
+.rail button{display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;padding:12px 9px;font-weight:500}
+.rail button.chosen{background:#dfe8ff;color:#173ba8;font-weight:650}
+.result{display:inline-grid;place-items:center;width:19px;height:19px;flex:none;color:var(--ok);border:1.5px solid currentColor;border-radius:50%;font:bold 13px Arial}
+.result.bad{background:var(--bad);border-color:var(--bad);color:white}
+aside .note{border-top:1px solid #d5deeb;padding:18px 6px;line-height:1.65}#select{display:none}
+.top{margin-bottom:10px;flex-wrap:wrap}.tabs{background:#e0e6f0;padding:4px;border-radius:10px;gap:2px}.tabs button{padding:7px 15px;font-size:14px;font-weight:600;color:var(--sub)}
+.tabs [aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 1px 4px #1129471c}
+#desc{color:var(--sub);max-width:67ch;min-height:44px}
+.panel{background:white;border:1px solid var(--edge);border-radius:14px;overflow:hidden;margin-top:23px;box-shadow:0 3px 9px #13275206}
+.split{display:grid;grid-template-columns:1fr 1fr}.pane{padding:23px}.pane .row{margin-bottom:18px}
+.timeline{display:grid;gap:4px}
+.event{display:grid;grid-template-columns:42px 17px auto;position:relative;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 9px;line-height:1.4}
+.event time{color:var(--sub)}.event b{display:block;font-size:14px;font-weight:600}.event small{font-size:12px;display:block}
+.dot{background:#b9c7dc;border:3px solid white;box-shadow:0 0 0 1px #adc0dd;width:12px;height:12px;border-radius:50%;position:relative;z-index:1}
+.event:not(:last-child):before{content:"";height:calc(100% + 5px);background:#d3deef;width:1px;position:absolute;top:50%;left:65px}
+.event[aria-current=true]{background:#eef3ff;color:#173da7}.event[aria-current=true] .dot{background:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.event.future{color:var(--sub)}
+.out{border-left:1px solid var(--edge);background:radial-gradient(#dfe6f4 .85px,transparent .85px) 0 0/13px 13px,#f6f9fe;display:flex;flex-direction:column}
+#messages{display:grid;align-content:center;gap:14px;flex:1;margin-bottom:18px}
+.slip{border:1px solid #ccdafa;border-left:4px solid var(--blue);border-radius:9px;background:white;padding:14px 16px;box-shadow:0 3px 9px #213c7610}
+.slip.dup{border-color:#ebbdc3;border-left-color:var(--bad)}.slip .row{margin-bottom:6px;font-size:13px;font-weight:600}.slip p{font-size:15px}
+.tally{border-top:1px solid var(--edge);padding-top:14px;color:var(--sub);font-size:14px}.tally b{font-size:17px;color:var(--ink)}
+.controls{padding:14px 22px;border-top:1px solid var(--edge)}.actions{gap:8px}.play{min-width:108px;background:var(--blue);color:white;border:0;justify-content:center}.play:hover{background:#193bb6}
+#summary{margin-top:14px;background:#e4f5ef;color:#075c44;border-radius:9px;padding:15px 18px;display:flex;align-items:flex-start;gap:12px}#summary.fail{background:#fce7e8;color:#913038}#summary p{margin-top:3px;font-size:14px}
+details{margin-top:14px;border-bottom:1px solid var(--edge)}summary{cursor:pointer;font-weight:600;padding:10px 0 16px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;background:white}td,th{padding:10px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+footer{margin-top:18px;font-size:12px;color:var(--sub)}
+@media(max-width:1050px){main.wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:24px}#select{display:block;max-width:69%;border:1px solid #ccd6e6;padding:8px;background:white}aside{display:flex;justify-content:space-between;align-items:center;gap:8px}aside .note,.rail{display:none}aside .row{flex-wrap:wrap;gap:6px}}
+@media(max-width:700px){.wrap{padding:0 15px}.split{grid-template-columns:1fr}.pane{padding:16px}.out{border-left:0;border-top:1px solid var(--edge)}.brand span{display:none}.top{align-items:start}.event{padding-block:7px}.controls{padding:12px;flex-wrap:wrap}.controls small{font-size:12px}.tabs{width:100%}.tabs button{flex:1}.panel{margin-top:16px}.slip p{font-size:14px}table{table-layout:fixed;font-size:12px}th,td{padding:6px}.event small{font-size:12px}.actions{gap:6px}.ghost{padding:8px 10px}.brand{gap:6px}}
+.transport{margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--sub);font-size:13px}
+.transport button{color:var(--blue);font-weight:600;padding:5px 0;text-decoration:underline;text-underline-offset:3px}
+.transport strong{color:var(--ink)}.transport span{display:inline-block}
+#evidence{margin-top:12px;background:#fff;border:1px solid var(--edge);padding:16px;border-radius:10px}
+#evidence p{font-size:14px;line-height:1.6;color:var(--sub);max-width:78ch;margin:8px 0}
+#evidence a{color:var(--blue)}#trace{margin-top:12px}
+.transport+.panel,.transport~.panel{margin-top:12px}
+@media(max-width:700px){.transport{gap:3px}.transport button{font-size:14px}#evidence{padding:10px}}
+</style>
+<div id="rp-controls"></div>
+<script>
+(()=>{
+const ui=document.querySelector('#rp-controls').attachShadow({mode:'open'});
+ui.innerHTML=`
+<style>
+:host{display:block; color:#172624; font:500 14px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+nav{background:#f1f3ef;border-bottom:1px solid #c4d2ca}
+.bar,.by,.actions,.dialog-head{display:flex;align-items:center;gap:14px}
+.bar,.dialog-head{justify-content:space-between}
+.bar{max-width:1300px;margin:auto;padding:9px 3%}
+a,button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;font-weight:650;text-decoration:none}
+.home{display:flex;align-items:center;gap:8px}
+.home b{display:grid;place-items:center;background:#172624;color:white;border-radius:50%;width:27px;height:27px;font-size:10px}
+.all{border-left:1px solid #b3c4be;padding-left:14px;color:#27665a}
+#watch{background:#1b443b;color:white;border-radius:6px;padding:7px 13px;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,a:focus-visible{outline:3px solid #5989ef;outline-offset:3px}
+button:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+dialog{color:inherit;background:white;border:0;border-radius:12px;padding:0;width:min(94vw,1050px);max-height:96dvh}
+dialog::backdrop{background:#0b141cc9}
+.dialog-head{padding:14px 20px;border-bottom:1px solid #dae2de;font-weight:700}
+.dialog-head button{padding:4px;color:#27665a}
+video{display:block;width:100%;max-height:calc(95dvh - 72px);background:#101726}
+#notes{width:min(94vw,570px)}article{padding:18px 24px 24px;font-size:16px}p{margin:0 0 16px}
+article a{color:#27665a;text-decoration:underline}
+@media(max-width:600px){.bar{font-size:13px}.bar,.actions,.by{gap:10px}.home span{display:none}.all{border:0;padding:0}#watch{padding:7px 8px}}
+@media(max-width:360px){.home{display:none}}
+</style>
+<nav aria-label="Demo navigation"><div class="bar"><div class="by"><a class="home" href="https://rahulpujari.com/" aria-label="Rahul Pujari portfolio"><b>RP</b><span>Rahul Pujari</span></a><a class="all" href="/">Toolboard</a></div>
+<div class="actions"><button id="about">Build notes</button><button id="watch"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0L10 6L0 12Z" fill="white"/></svg>Watch video</button></div></div></nav>
+<dialog id="film" aria-labelledby="film-title"><div class="dialog-head"><span id="film-title">Webhook Replay for AgentPhone</span><button>Close</button></div><video controls playsinline preload="none" src="walkthrough.mp4" aria-label="Silent walkthrough with on-screen captions"></video></dialog>
+<dialog id="notes" aria-labelledby="notes-title"><div class="dialog-head"><span id="notes-title">Independent demo by Rahul Pujari</span><button>Close</button></div><article><p><strong>Why would a customer get two confirmations after one text?</strong></p><p>I built a local HTTP receiver and a SQLite outbox. The test drops a response after a database commit, restarts the receiver and delivers the same signed event again.</p><p>Select Replay, then switch to After fix at the retry. The corrected handler saves the receipt and reply in one transaction. Check Identical messages to see why matching on text alone would lose valid work.</p><p>The recorded run uses the official AgentPhone TypeScript SDK with an in-memory transport. All requests are synthetic. No message reaches a phone.</p><a href="https://docs.agentphone.ai/documentation/guides/webhooks" target="_blank" rel="noopener">AgentPhone webhooks documentation ↗</a></article></dialog>`;
+const q=s=>ui.querySelector(s);
+ui.querySelectorAll('dialog').forEach(d=>{d.querySelector('button').onclick=()=>d.close()});
+q('#about').onclick=()=>q('#notes').showModal();
+q('#watch').onclick=()=>{q('#film').showModal();q('video').play().catch(()=>{})};
+q('#film').onclose=()=>q('video').pause();
+})();
+</script>
+<header><div class="wrap row"><div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#254dda"/><path d="M10 20a10 10 0 1 1 5 8.66M10 11v9h9" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="20" r="3" fill="#a8eff2"/></svg>Replay<span>AgentPhone webhook tests</span></div><button class="ghost" id="save"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 1v12M5 8l5 5 5-5M2 13v5h16v-5"/></svg>Save JSON</button></div></header>
+<main class="wrap"><aside><div class="row"><h2>Scenarios</h2><small id="score"></small></div><nav class="rail" id="rail" aria-label="Scenarios"></nav><select id="select" aria-label="Scenario"></select><p class="note"><b>Local recording</b><br>Signed inputs and a SQLite outbox. Sends stop at the mock transport.<br><br>Built by Rahul Pujari</p></aside>
+<section><div class="row top"><h1 id="title"></h1><div class="tabs"><button id="baseline">Before fix</button><button id="fixed">After fix</button></div></div>
+<p id="desc"></p>
+<div class="transport"><div><strong id="sdk"></strong><span> · Simulated delivery</span></div><button id="inspect" aria-controls="evidence" aria-expanded="false">Inspect SDK requests</button></div>
+<section id="evidence" hidden>
+<h2>Inside the mock transport</h2>
+<p>The sample app calls <code>messages.sendMessage</code> from the <a href="https://docs.agentphone.ai/documentation/sdks/typescript" target="_blank" rel="noopener">official TypeScript SDK</a>. We check the HTTP method, path, agent and sending line, then return a local response. No request reaches a carrier or the hosted API.</p>
+<table id="trace"><thead><tr><th>Webhook ID</th><th>SDK request</th><th>Recipient</th><th>Mock HTTP</th></tr></thead><tbody id="requests"></tbody></table>
+<p id="traceNote"></p>
+</section>
+<div class="panel"><div class="split">
+<div class="pane"><div class="row"><h2>Delivery timeline</h2><small>Simulated time</small></div><div class="timeline" id="timeline"></div></div>
+<div class="pane out"><div class="row"><h2>Mock outbox</h2><small id="count"></small></div><div id="messages"></div><div class="row tally">Mock sends so far<b id="sends"></b></div></div>
+</div>
+<div class="row controls"><div class="actions"><button id="play" class="ghost play"></button><button class="ghost" id="prev" aria-label="Previous step">←</button><button class="ghost" id="next" aria-label="Next step">→</button></div><small id="progress"></small></div></div>
+<div id="summary" role="status"></div>
+<details><summary id="label">Assertions</summary><table><thead><tr><th>Check</th><th>Expected</th><th>Observed</th></tr></thead><tbody id="checks"></tbody></table></details>
+<footer>Independent demo by Rahul Pujari. Playback uses saved test results and fictional recipients. No live webhook or carrier test has run.</footer>
+</section></main>
+<script>
+const data={"baseline":[{"id":"lost-ack","pass":false,"timeline":[{"elapsed":0,"action":"Acknowledgment lost","detail":"d1 · connection closed","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Receiver restarted","detail":"Database reopened","added":0,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":15,"action":"Retry received","detail":"d1 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"},{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":15,"action":"Outbox checked","detail":"2 mock sends","added":0,"sends":2,"outbox":[{"target":"Customer A","state":"sent"},{"target":"Customer A","state":"sent"}],"attempts":2}],"checks":[{"key":"observations","want":["lost","2xx"],"got":["lost","2xx"],"pass":true},{"key":"intents","want":1,"got":2,"pass":false},{"key":"mockAttempts","want":1,"got":2,"pass":false},{"key":"targets","want":["Customer A"],"got":["Customer A","Customer A"],"pass":false},{"key":"initialWrite","want":1,"got":1,"pass":true}],"transport":[{"source":"d1","target":"Customer A","status":201},{"source":"d1","target":"Customer A","status":201}]},{"id":"rollback","pass":true,"timeline":[{"elapsed":0,"action":"Write interrupted","detail":"d2 · HTTP 503","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Receiver restarted","detail":"Database reopened","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":15,"action":"Incoming message","detail":"d2 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":15,"action":"Outbox checked","detail":"1 mock send","added":0,"sends":1,"outbox":[{"target":"Customer A","state":"sent"}],"attempts":1}],"checks":[{"key":"observations","want":["5xx","2xx"],"got":["5xx","2xx"],"pass":true},{"key":"intentsAfterFirstAttempt","want":0,"got":0,"pass":true},{"key":"intents","want":1,"got":1,"pass":true},{"key":"mockAttempts","want":1,"got":1,"pass":true},{"key":"receiptsAfterFirst","want":0,"got":0,"pass":true}],"transport":[{"source":"d2","target":"Customer A","status":201}]},{"id":"same-text","pass":true,"timeline":[{"elapsed":0,"action":"Incoming message","detail":"d3 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Incoming message","detail":"d4 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"},{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Outbox checked","detail":"2 mock sends","added":0,"sends":2,"outbox":[{"target":"Customer A","state":"sent"},{"target":"Customer A","state":"sent"}],"attempts":2}],"checks":[{"key":"observations","want":["2xx","2xx"],"got":["2xx","2xx"],"pass":true},{"key":"intents","want":2,"got":2,"pass":true},{"key":"mockAttempts","want":2,"got":2,"pass":true},{"key":"distinctDeliveries","want":2,"got":2,"pass":true}],"transport":[{"source":"d3","target":"Customer A","status":201},{"source":"d4","target":"Customer A","status":201}]},{"id":"group-route","pass":true,"timeline":[{"elapsed":0,"action":"Group message","detail":"d5 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Planning group","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Outbox checked","detail":"1 mock send","added":0,"sends":1,"outbox":[{"target":"Planning group","state":"sent"}],"attempts":1}],"checks":[{"key":"observations","want":["2xx"],"got":["2xx"],"pass":true},{"key":"intents","want":1,"got":1,"pass":true},{"key":"mockAttempts","want":1,"got":1,"pass":true},{"key":"targets","want":["Planning group"],"got":["Planning group"],"pass":true}],"transport":[{"source":"d5","target":"Planning group","status":201}]},{"id":"uncertain-send","pass":true,"timeline":[{"elapsed":0,"action":"Incoming message","detail":"d6 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Unconfirmed send","detail":"Mock HTTP 409","added":0,"sends":1,"outbox":[{"target":"Customer A","state":"needs_review"}],"attempts":1},{"elapsed":0,"action":"Receiver restarted","detail":"Database reopened","added":0,"sends":0,"outbox":[{"target":"Customer A","state":"needs_review"}],"attempts":1},{"elapsed":0,"action":"Outbox checked","detail":"0 mock sends","added":0,"sends":0,"outbox":[{"target":"Customer A","state":"needs_review"}],"attempts":1}],"checks":[{"key":"observations","want":["2xx"],"got":["2xx"],"pass":true},{"key":"intents","want":1,"got":1,"pass":true},{"key":"mockAttempts","want":1,"got":1,"pass":true},{"key":"finalState","want":"needs_review","got":"needs_review","pass":true},{"key":"requestPreserved","want":true,"got":true,"pass":true}],"transport":[{"source":"d6","target":"Customer A","status":409}]},{"id":"synthetic","pass":true,"timeline":[{"elapsed":0,"action":"Test event","detail":"d7 · HTTP 204","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Outbox checked","detail":"0 mock sends","added":0,"sends":0,"outbox":[],"attempts":0}],"checks":[{"key":"observations","want":["2xx"],"got":["2xx"],"pass":true},{"key":"intents","want":0,"got":0,"pass":true},{"key":"mockAttempts","want":0,"got":0,"pass":true},{"key":"receipts","want":0,"got":0,"pass":true}],"transport":[]},{"id":"invalid-input","pass":true,"timeline":[{"elapsed":0,"action":"Missing signature","detail":"d8 · HTTP 401","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Expired timestamp","detail":"d9 · HTTP 401","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Modified request","detail":"d10 · HTTP 401","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Outbox checked","detail":"0 mock sends","added":0,"sends":0,"outbox":[],"attempts":0}],"checks":[{"key":"observations","want":["4xx","4xx","4xx"],"got":["4xx","4xx","4xx"],"pass":true},{"key":"intents","want":0,"got":0,"pass":true},{"key":"mockAttempts","want":0,"got":0,"pass":true},{"key":"receipts","want":0,"got":0,"pass":true}],"transport":[]}],"fixed":[{"id":"lost-ack","pass":true,"timeline":[{"elapsed":0,"action":"Acknowledgment lost","detail":"d1 · connection closed","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Receiver restarted","detail":"Database reopened","added":0,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":15,"action":"Retry received","detail":"d1 · HTTP 200","added":0,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":15,"action":"Outbox checked","detail":"1 mock send","added":0,"sends":1,"outbox":[{"target":"Customer A","state":"sent"}],"attempts":1}],"checks":[{"key":"observations","want":["lost","2xx"],"got":["lost","2xx"],"pass":true},{"key":"intents","want":1,"got":1,"pass":true},{"key":"mockAttempts","want":1,"got":1,"pass":true},{"key":"targets","want":["Customer A"],"got":["Customer A"],"pass":true},{"key":"initialWrite","want":1,"got":1,"pass":true}],"transport":[{"source":"d1","target":"Customer A","status":201}]},{"id":"rollback","pass":true,"timeline":[{"elapsed":0,"action":"Write interrupted","detail":"d2 · HTTP 503","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Receiver restarted","detail":"Database reopened","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":15,"action":"Incoming message","detail":"d2 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":15,"action":"Outbox checked","detail":"1 mock send","added":0,"sends":1,"outbox":[{"target":"Customer A","state":"sent"}],"attempts":1}],"checks":[{"key":"observations","want":["5xx","2xx"],"got":["5xx","2xx"],"pass":true},{"key":"intentsAfterFirstAttempt","want":0,"got":0,"pass":true},{"key":"intents","want":1,"got":1,"pass":true},{"key":"mockAttempts","want":1,"got":1,"pass":true},{"key":"receiptsAfterFirst","want":0,"got":0,"pass":true}],"transport":[{"source":"d2","target":"Customer A","status":201}]},{"id":"same-text","pass":true,"timeline":[{"elapsed":0,"action":"Incoming message","detail":"d3 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Incoming message","detail":"d4 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"},{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Outbox checked","detail":"2 mock sends","added":0,"sends":2,"outbox":[{"target":"Customer A","state":"sent"},{"target":"Customer A","state":"sent"}],"attempts":2}],"checks":[{"key":"observations","want":["2xx","2xx"],"got":["2xx","2xx"],"pass":true},{"key":"intents","want":2,"got":2,"pass":true},{"key":"mockAttempts","want":2,"got":2,"pass":true},{"key":"distinctDeliveries","want":2,"got":2,"pass":true}],"transport":[{"source":"d3","target":"Customer A","status":201},{"source":"d4","target":"Customer A","status":201}]},{"id":"group-route","pass":true,"timeline":[{"elapsed":0,"action":"Group message","detail":"d5 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Planning group","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Outbox checked","detail":"1 mock send","added":0,"sends":1,"outbox":[{"target":"Planning group","state":"sent"}],"attempts":1}],"checks":[{"key":"observations","want":["2xx"],"got":["2xx"],"pass":true},{"key":"intents","want":1,"got":1,"pass":true},{"key":"mockAttempts","want":1,"got":1,"pass":true},{"key":"targets","want":["Planning group"],"got":["Planning group"],"pass":true}],"transport":[{"source":"d5","target":"Planning group","status":201}]},{"id":"uncertain-send","pass":true,"timeline":[{"elapsed":0,"action":"Incoming message","detail":"d6 · HTTP 200","added":1,"sends":0,"outbox":[{"target":"Customer A","state":"queued"}],"attempts":0},{"elapsed":0,"action":"Unconfirmed send","detail":"Mock HTTP 409","added":0,"sends":1,"outbox":[{"target":"Customer A","state":"needs_review"}],"attempts":1},{"elapsed":0,"action":"Receiver restarted","detail":"Database reopened","added":0,"sends":0,"outbox":[{"target":"Customer A","state":"needs_review"}],"attempts":1},{"elapsed":0,"action":"Outbox checked","detail":"0 mock sends","added":0,"sends":0,"outbox":[{"target":"Customer A","state":"needs_review"}],"attempts":1}],"checks":[{"key":"observations","want":["2xx"],"got":["2xx"],"pass":true},{"key":"intents","want":1,"got":1,"pass":true},{"key":"mockAttempts","want":1,"got":1,"pass":true},{"key":"finalState","want":"needs_review","got":"needs_review","pass":true},{"key":"requestPreserved","want":true,"got":true,"pass":true}],"transport":[{"source":"d6","target":"Customer A","status":409}]},{"id":"synthetic","pass":true,"timeline":[{"elapsed":0,"action":"Test event","detail":"d7 · HTTP 204","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Outbox checked","detail":"0 mock sends","added":0,"sends":0,"outbox":[],"attempts":0}],"checks":[{"key":"observations","want":["2xx"],"got":["2xx"],"pass":true},{"key":"intents","want":0,"got":0,"pass":true},{"key":"mockAttempts","want":0,"got":0,"pass":true},{"key":"receipts","want":0,"got":0,"pass":true}],"transport":[]},{"id":"invalid-input","pass":true,"timeline":[{"elapsed":0,"action":"Missing signature","detail":"d8 · HTTP 401","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Expired timestamp","detail":"d9 · HTTP 401","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Modified request","detail":"d10 · HTTP 401","added":0,"sends":0,"outbox":[],"attempts":0},{"elapsed":0,"action":"Outbox checked","detail":"0 mock sends","added":0,"sends":0,"outbox":[],"attempts":0}],"checks":[{"key":"observations","want":["4xx","4xx","4xx"],"got":["4xx","4xx","4xx"],"pass":true},{"key":"intents","want":0,"got":0,"pass":true},{"key":"mockAttempts","want":0,"got":0,"pass":true},{"key":"receipts","want":0,"got":0,"pass":true}],"transport":[]}],"sdk":"1.0.29","transport":"in-memory"};
+const names=['Lost acknowledgment','Database rollback','Identical messages','Group routing','Unconfirmed send','Test event','Invalid request'];
+const desc=[
+  'One booking request arrives twice after the first response is lost. Does the customer get a second confirmation?',
+  'A write fails between saving the receipt and queuing the confirmation. The retry must restore the missing work.',
+  'Two messages have the same wording but different IDs. Both requests must be processed.',
+  'A group member sends an iMessage. The response should return to the group conversation.',
+  'The mock sender cannot confirm delivery. The worker must pause the job for review, even after a restart.',
+  'The provider marks this event as a test. The receiver should acknowledge it without scheduling a reply.',
+  'Three requests have a missing signature, an expired timestamp or a changed body. Each must be rejected before writing.'
+];
+const reasons=[
+ 'The receipt and reply were saved together. The retry found the original receipt and skipped the second write.',
+ 'The failed write left no receipt behind. The next attempt queued one confirmation.',
+ 'Different delivery IDs produced two replies. Identical wording did not suppress the second request.',
+ 'The mock send targeted the existing group conversation.',
+ 'The request ID was preserved and the worker did not resend the message.',
+ 'The handler accepted the probe and left the outbox empty.',
+ 'All three requests were rejected. The database stayed empty.'
+];
+const labels={observations:'HTTP outcomes',intents:'Queued replies',mockAttempts:'Mock attempts',targets:'Recipients',finalState:'Final state',intentsAfterFirstAttempt:'First write',receiptsAfterFirst:'First receipt count',initialWrite:'Initial replies',distinctDeliveries:'Distinct IDs',requestPreserved:'Request ID saved',receipts:'Receipt count'};
+const $=id=>document.getElementById(id);
+$('sdk').textContent='AgentPhone SDK '+data.sdk;
+$('inspect').onclick=()=>{
+ const visible=$('evidence').hidden;
+ $('evidence').hidden=!visible;
+ $('inspect').setAttribute('aria-expanded',String(visible));
+ $('inspect').textContent=visible?'Hide SDK requests':'Inspect SDK requests';
+};
+let index=0,mode='baseline',step=0,timer;
+const current=()=>data[mode][index];
+const mark=pass=>'<span class="result '+(pass?'':'bad')+'" aria-label="'+(pass?'Pass':'Fail')+'">'+(pass?'✓':'×')+'</span>';
+function paint(){
+ const r=current(),t=r.timeline,s=t[step];
+ $('timeline').innerHTML=t.map((e,i)=>'<button class="event '+(i>step?'future':'')+'" aria-current="'+(i===step)+'" data-step="'+i+'"><time>+'+e.elapsed+'s</time><span class="dot"></span><span><b>'+e.action+'</b><small>'+e.detail+'</small></span></button>').join('');
+ $('count').textContent=s.outbox.length+' '+(s.outbox.length===1?'reply':'replies');
+ $('messages').innerHTML=s.outbox.map((m,i)=>{
+  const dup=index===0 && i>0;
+  const state=({queued:'Queued',sent:'Simulated send',needs_review:'Needs review'})[m.state]||'Unknown';
+  return '<div class="slip '+(dup?'dup':'')+'"><div class="row"><span>'+m.target+'</span><span class="'+(dup?'bad':'')+'">'+(dup?'Duplicate · ':'')+state+'</span></div><p>Appointment confirmation</p></div>';
+ }).join('')||'<div class="note">No replies queued at this step.</div>';
+ $('sends').textContent=s.attempts;
+ $('trace').hidden=!s.attempts;
+ $('requests').innerHTML=r.transport.slice(0,s.attempts).map(a=>'<tr><td>'+a.source+'</td><td>POST /v1/messages</td><td>'+a.target+'</td><td>'+a.status+'</td></tr>').join('');
+ $('traceNote').textContent=s.attempts ? index===4?'The SDK reported an unconfirmed send. The sample worker held the reply for review.':'Shown through step '+(step+1)+' of '+t.length+'. Each row is a separate call to the SDK.':'No outbound request at this step.';
+ $('prev').disabled=step===0;$('next').disabled=step===t.length-1;
+ $('progress').textContent='Step '+(step+1)+' of '+t.length;
+ $('play').textContent=timer?'Ⅱ  Pause':step===t.length-1?'↻  Replay':'▶  Play';
+}
+function render(){
+ const r=current(),suite=data[mode];
+ $('rail').innerHTML=names.map((n,i)=>'<button data-case="'+i+'" class="'+(index===i?'chosen':'')+'" aria-pressed="'+(i===index)+'">'+mark(suite[i].pass)+n+'</button>').join('');
+ $('select').innerHTML=names.map((n,i)=>'<option value="'+i+'">'+(suite[i].pass?'✓ ':'× ')+n+'</option>').join('');$('select').value=index;
+ $('title').textContent=names[index];$('desc').textContent=desc[index];$('score').textContent=suite.filter(r=>r.pass).length+' / '+suite.length+' passed';
+ for(const k of ['baseline','fixed']) $(k).setAttribute('aria-pressed',mode===k);
+ $('summary').className=r.pass?'':'fail';
+ $('summary').innerHTML=mark(r.pass)+'<div><b>'+(r.pass?'Final result · Passed':'Final result · Duplicate reply')+'</b><p>'+(r.pass?reasons[index]:'The retry queued a second confirmation for the same delivery. Select After fix to compare the receipt check.')+'</p></div>';
+ $('label').textContent='Assertions · '+r.checks.filter(c=>c.pass).length+' of '+r.checks.length+' passed';
+ const display=v=>Array.isArray(v)?v.join(', '):String(v).replaceAll('_',' ');
+ $('checks').innerHTML=r.checks.map(c=>'<tr><td>'+labels[c.key]+'</td><td>'+display(c.want)+'</td><td class="'+(c.pass?'good':'bad')+'">'+display(c.got)+'</td></tr>').join('');
+ paint();
+}
+function stop(){clearInterval(timer);timer=null}
+function select(i){stop();index=i;step=current().timeline.length-1;render()}
+$('rail').onclick=e=>{const b=e.target.closest('button');if(b){select(+b.dataset.case);$('rail').children[index].focus()}};
+$('select').onchange=e=>select(+e.target.value);
+$('timeline').onclick=e=>{const b=e.target.closest('button');if(b){stop();step=+b.dataset.step;paint();$('timeline').children[step].focus()}};
+for(const k of ['baseline','fixed']) $(k).onclick=()=>{stop();mode=k;render()};
+$('prev').onclick=()=>{stop();step--;paint()};
+$('next').onclick=()=>{stop();step++;paint()};
+$('play').onclick=()=>{
+ if(timer){stop();paint();return}
+ if(step===current().timeline.length-1)step=0;
+ timer=setInterval(()=>{step++;if(step===current().timeline.length-1)stop();paint()},1350);paint()
+};
+$('save').onclick=()=>{const a=document.createElement('a');a.download='replay.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+select(0);
+</script></html>
